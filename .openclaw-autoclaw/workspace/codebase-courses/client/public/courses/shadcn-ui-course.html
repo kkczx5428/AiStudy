@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>shadcn/ui 交互式课程</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400;1,9..40,500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --color-bg: #FAF7F2;
+  --color-bg-warm: #F5F0E8;
+  --color-bg-code: #1E1E2E;
+  --color-text: #2C2A28;
+  --color-text-secondary: #6B6560;
+  --color-text-muted: #9E9790;
+  --color-border: #E5DFD6;
+  --color-border-light: #EEEBE5;
+  --color-surface: #FFFFFF;
+  --color-surface-warm: #FDF9F3;
+  --color-accent: #2D8B55;
+  --color-accent-hover: #247A49;
+  --color-accent-light: #E8F5EE;
+  --color-accent-muted: #5DAF7A;
+  --color-success: #2D8B55;
+  --color-success-light: #E8F5EE;
+  --color-error: #C93B3B;
+  --color-error-light: #FDE8E8;
+  --color-info: #2A7B9B;
+  --color-info-light: #E4F2F7;
+  --color-actor-1: #2D8B55;
+  --color-actor-2: #2A7B9B;
+  --color-actor-3: #7B6DAA;
+  --color-actor-4: #D4A843;
+  --color-actor-5: #C93B3B;
+  --font-display: 'Bricolage Grotesque', Georgia, serif;
+  --font-body: 'DM Sans', -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+  --text-4xl: 2.25rem;
+  --text-5xl: 3rem;
+  --text-6xl: 3.75rem;
+  --leading-tight: 1.15;
+  --leading-snug: 1.3;
+  --leading-normal: 1.6;
+  --leading-loose: 1.8;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+  --content-width: 800px;
+  --content-width-wide: 1000px;
+  --nav-height: 50px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-full: 9999px;
+  --shadow-sm: 0 1px 2px rgba(44, 42, 40, 0.05);
+  --shadow-md: 0 4px 12px rgba(44, 42, 40, 0.08);
+  --shadow-lg: 0 8px 24px rgba(44, 42, 40, 0.1);
+  --shadow-xl: 0 16px 48px rgba(44, 42, 40, 0.12);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --duration-fast: 150ms;
+  --duration-normal: 300ms;
+  --duration-slow: 500ms;
+  --stagger-delay: 120ms;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-snap-type: y proximity; scroll-behavior: smooth; }
+body {
+  font-family: var(--font-body);
+  background: var(--color-bg);
+  color: var(--color-text);
+  line-height: var(--leading-normal);
+  background-image: radial-gradient(ellipse at 20% 50%, rgba(45, 139, 85, 0.03) 0%, transparent 50%);
+}
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: var(--radius-full); }
+pre, code { white-space: pre-wrap; word-break: break-word; overflow-x: hidden; }
+
+/* ===== NAV ===== */
+.nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  background: rgba(250, 247, 242, 0.85); backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--color-border-light);
+  height: var(--nav-height);
+}
+.progress-bar {
+  height: 3px; width: 0; background: var(--color-accent);
+  transition: width 0.1s linear; position: absolute; top: 0; left: 0;
+}
+.nav-inner {
+  max-width: var(--content-width-wide); margin: 0 auto; padding: 0 var(--space-6);
+  display: flex; align-items: center; justify-content: space-between;
+  height: 100%;
+}
+.nav-title {
+  font-family: var(--font-display); font-weight: 700; font-size: var(--text-sm);
+  color: var(--color-accent); letter-spacing: -0.01em;
+}
+.nav-dots { display: flex; gap: var(--space-2); align-items: center; }
+.nav-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  border: 2px solid var(--color-text-muted); background: transparent;
+  cursor: pointer; transition: all var(--duration-normal); padding: 0;
+  position: relative;
+}
+.nav-dot::after {
+  content: attr(data-tooltip); position: absolute; bottom: -28px; left: 50%;
+  transform: translateX(-50%); font-size: 11px; white-space: nowrap;
+  background: var(--color-bg-code); color: #CDD6F4; padding: 2px 8px;
+  border-radius: 4px; opacity: 0; pointer-events: none;
+  transition: opacity var(--duration-fast); font-family: var(--font-body);
+}
+.nav-dot:hover::after { opacity: 1; }
+.nav-dot.current {
+  border-color: var(--color-accent); background: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(45, 139, 85, 0.2);
+}
+.nav-dot.visited { background: var(--color-accent); border-color: var(--color-accent); }
+
+/* ===== MODULES ===== */
+.module {
+  min-height: 100dvh; scroll-snap-align: start;
+  padding: var(--space-16) var(--space-6);
+  padding-top: calc(var(--nav-height) + var(--space-12));
+}
+.module-content { max-width: var(--content-width); margin: 0 auto; }
+.module-header { margin-bottom: var(--space-12); }
+.module-number {
+  font-family: var(--font-display); font-weight: 800;
+  font-size: var(--text-6xl); color: rgba(45, 139, 85, 0.15);
+  line-height: 1; display: block; margin-bottom: var(--space-2);
+}
+.module-title {
+  font-family: var(--font-display); font-weight: 700;
+  font-size: var(--text-4xl); line-height: var(--leading-tight);
+  margin-bottom: var(--space-3);
+}
+.module-subtitle {
+  font-size: var(--text-lg); color: var(--color-text-secondary);
+  line-height: var(--leading-snug);
+}
+.screen { margin-bottom: var(--space-12); }
+.screen-heading {
+  font-family: var(--font-display); font-weight: 600;
+  font-size: var(--text-xl); margin-bottom: var(--space-6);
+  padding-bottom: var(--space-3);
+  border-bottom: 2px solid var(--color-border-light);
+}
+
+/* ===== HERO ===== */
+.hero {
+  min-height: 100dvh; display: flex; align-items: center; justify-content: center;
+  text-align: center; padding: var(--space-16) var(--space-6);
+  padding-top: calc(var(--nav-height) + var(--space-8));
+  scroll-snap-align: start;
+}
+.hero-content { max-width: 700px; }
+.hero-badge {
+  display: inline-block; font-family: var(--font-mono); font-size: var(--text-xs);
+  text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--color-accent); background: var(--color-accent-light);
+  padding: var(--space-2) var(--space-4); border-radius: var(--radius-full);
+  margin-bottom: var(--space-6);
+}
+.hero-title {
+  font-family: var(--font-display); font-weight: 800;
+  font-size: var(--text-5xl); line-height: var(--leading-tight);
+  margin-bottom: var(--space-6);
+}
+.hero-title .accent { color: var(--color-accent); }
+.hero-desc {
+  font-size: var(--text-lg); color: var(--color-text-secondary);
+  line-height: var(--leading-loose); margin-bottom: var(--space-10);
+}
+.hero-stats {
+  display: flex; gap: var(--space-10); justify-content: center; flex-wrap: wrap;
+}
+.hero-stat { text-align: center; }
+.hero-stat-num {
+  font-family: var(--font-display); font-weight: 800;
+  font-size: var(--text-4xl); color: var(--color-accent);
+}
+.hero-stat-label {
+  font-size: var(--text-sm); color: var(--color-text-muted);
+  margin-top: var(--space-1);
+}
+
+/* ===== TRANSLATION BLOCKS ===== */
+.translation-block {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 0;
+  border-radius: var(--radius-md); overflow: hidden;
+  box-shadow: var(--shadow-md); margin: var(--space-8) 0;
+}
+.translation-code {
+  background: var(--color-bg-code); color: #CDD6F4;
+  padding: var(--space-6); font-family: var(--font-mono);
+  font-size: var(--text-sm); line-height: 1.7; position: relative;
+  overflow-x: hidden;
+}
+.translation-code pre, .translation-code code {
+  white-space: pre-wrap; word-break: break-word; overflow-x: hidden;
+}
+.translation-english {
+  background: var(--color-surface-warm); padding: var(--space-6);
+  font-size: var(--text-sm); line-height: 1.7;
+  border-left: 3px solid var(--color-accent);
+}
+.translation-label {
+  position: absolute; top: var(--space-2); right: var(--space-3);
+  font-size: var(--text-xs); text-transform: uppercase;
+  letter-spacing: 0.1em; opacity: 0.5; font-family: var(--font-mono);
+}
+.translation-english .translation-label { color: var(--color-text-muted); position: static; display: block; margin-bottom: var(--space-3); }
+.tl { margin-bottom: var(--space-2); color: var(--color-text-secondary); }
+.tl::before { content: '→ '; color: var(--color-accent); font-weight: 600; }
+
+/* ===== CODE HIGHLIGHTING (Catppuccin) ===== */
+.code-keyword { color: #CBA6F7; }
+.code-string { color: #A6E3A1; }
+.code-function { color: #89B4FA; }
+.code-comment { color: #6C7086; }
+.code-number { color: #FAB387; }
+.code-property { color: #F9E2AF; }
+.code-operator { color: #94E2D5; }
+.code-tag { color: #F38BA8; }
+.code-attr { color: #F9E2AF; }
+.code-value { color: #A6E3A1; }
+
+/* ===== QUIZ ===== */
+.quiz-container { margin: var(--space-8) 0; }
+.quiz-question-block { margin-bottom: var(--space-6); }
+.quiz-question {
+  font-family: var(--font-display); font-weight: 600;
+  font-size: var(--text-lg); margin-bottom: var(--space-4);
+}
+.quiz-options { display: flex; flex-direction: column; gap: var(--space-3); }
+.quiz-option {
+  display: flex; align-items: center; gap: var(--space-3);
+  padding: var(--space-3) var(--space-4); border: 2px solid var(--color-border);
+  border-radius: var(--radius-sm); background: var(--color-surface);
+  cursor: pointer; width: 100%; text-align: left;
+  transition: border-color var(--duration-fast), background var(--duration-fast);
+  font-family: var(--font-body); font-size: var(--text-sm);
+}
+.quiz-option:hover { border-color: var(--color-accent-muted); }
+.quiz-option.selected { border-color: var(--color-accent); background: var(--color-accent-light); }
+.quiz-option.correct { border-color: var(--color-success); background: var(--color-success-light); }
+.quiz-option.incorrect { border-color: var(--color-error); background: var(--color-error-light); }
+.quiz-option.disabled { pointer-events: none; }
+.quiz-option-radio {
+  width: 18px; height: 18px; border-radius: 50%;
+  border: 2px solid var(--color-border); transition: all var(--duration-fast);
+  flex-shrink: 0;
+}
+.quiz-option.selected .quiz-option-radio {
+  border-color: var(--color-accent); background: var(--color-accent);
+  box-shadow: inset 0 0 0 3px white;
+}
+.quiz-option.correct .quiz-option-radio { border-color: var(--color-success); background: var(--color-success); box-shadow: inset 0 0 0 3px white; }
+.quiz-feedback {
+  max-height: 0; overflow: hidden; opacity: 0;
+  transition: max-height var(--duration-normal), opacity var(--duration-normal), padding var(--duration-normal);
+  font-size: var(--text-sm); border-radius: var(--radius-sm);
+}
+.quiz-feedback.show { max-height: 200px; opacity: 1; padding: var(--space-3) var(--space-4); margin-top: var(--space-2); }
+.quiz-feedback.success { background: var(--color-success-light); color: var(--color-success); }
+.quiz-feedback.error { background: var(--color-error-light); color: var(--color-error); }
+.quiz-feedback.warning { background: #FFF8E1; color: #8B6914; }
+.quiz-check-btn, .quiz-reset-btn {
+  padding: var(--space-3) var(--space-6); border: none; border-radius: var(--radius-sm);
+  font-family: var(--font-body); font-weight: 600; font-size: var(--text-sm);
+  cursor: pointer; transition: all var(--duration-fast); margin-right: var(--space-3);
+}
+.quiz-check-btn { background: var(--color-accent); color: white; }
+.quiz-check-btn:hover { background: var(--color-accent-hover); }
+.quiz-reset-btn { background: var(--color-border-light); color: var(--color-text-secondary); }
+.quiz-reset-btn:hover { background: var(--color-border); }
+
+/* ===== CHAT ANIMATION ===== */
+.chat-window {
+  background: var(--color-surface); border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md); overflow: hidden; margin: var(--space-8) 0;
+}
+.chat-header {
+  background: var(--color-bg-code); color: #CDD6F4;
+  padding: var(--space-4) var(--space-6);
+  font-family: var(--font-mono); font-size: var(--text-sm);
+  display: flex; align-items: center; gap: var(--space-2);
+}
+.chat-dot { width: 8px; height: 8px; border-radius: 50%; }
+.chat-messages {
+  padding: var(--space-6); min-height: 300px; max-height: 400px;
+  overflow-y: auto; display: flex; flex-direction: column; gap: var(--space-4);
+}
+.chat-message {
+  display: none; align-items: flex-start; gap: var(--space-3);
+  animation: fadeSlideUp 0.3s var(--ease-out);
+}
+.chat-avatar {
+  width: 36px; height: 36px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: white; font-weight: 700; font-size: var(--text-sm);
+  font-family: var(--font-display); flex-shrink: 0;
+}
+.chat-bubble {
+  background: var(--color-surface-warm); border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4); max-width: 80%;
+  border: 1px solid var(--color-border-light);
+}
+.chat-sender {
+  font-size: var(--text-xs); font-weight: 600;
+  display: block; margin-bottom: var(--space-1);
+}
+.chat-bubble p { font-size: var(--text-sm); line-height: 1.5; margin: 0; }
+.chat-typing {
+  display: none; align-items: center; gap: var(--space-3);
+  padding: 0 var(--space-6) var(--space-4);
+}
+.chat-typing-dots { display: flex; gap: 4px; }
+.typing-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--color-text-muted); animation: typingBounce 1.4s infinite;
+}
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes typingBounce {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-6px); }
+}
+.chat-controls {
+  padding: var(--space-4) var(--space-6);
+  border-top: 1px solid var(--color-border-light);
+  display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap;
+}
+.chat-controls button {
+  padding: var(--space-2) var(--space-4); border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm); background: var(--color-surface);
+  cursor: pointer; font-size: var(--text-xs); font-family: var(--font-body);
+  transition: all var(--duration-fast);
+}
+.chat-controls button:hover { border-color: var(--color-accent); color: var(--color-accent); }
+.chat-progress { font-size: var(--text-xs); color: var(--color-text-muted); margin-left: auto; }
+
+/* ===== FLOW ANIMATION ===== */
+.flow-animation {
+  background: var(--color-surface); border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md); padding: var(--space-8); margin: var(--space-8) 0;
+}
+.flow-actors {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: var(--space-8); flex-wrap: wrap; gap: var(--space-4);
+}
+.flow-actor {
+  display: flex; flex-direction: column; align-items: center; gap: var(--space-2);
+  transition: all var(--duration-normal) var(--ease-out);
+}
+.flow-actor.active {
+  transform: scale(1.08);
+}
+.flow-actor-icon {
+  width: 56px; height: 56px; border-radius: var(--radius-md);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; color: white; font-family: var(--font-display);
+  font-size: var(--text-lg); transition: all var(--duration-normal);
+  box-shadow: var(--shadow-sm);
+}
+.flow-actor.active .flow-actor-icon {
+  box-shadow: 0 0 0 3px var(--color-accent), 0 0 20px rgba(45, 139, 85, 0.25);
+}
+.flow-actor span { font-size: var(--text-xs); color: var(--color-text-secondary); font-weight: 500; }
+.flow-connections {
+  display: flex; justify-content: center; align-items: center;
+  margin-bottom: var(--space-6); position: relative; height: 40px;
+}
+.flow-packet {
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--color-accent); position: absolute;
+  transition: all 0.6s var(--ease-out); opacity: 0;
+  box-shadow: 0 0 10px rgba(45, 139, 85, 0.4);
+}
+.flow-packet.visible { opacity: 1; }
+.flow-step-label {
+  text-align: center; font-size: var(--text-sm); color: var(--color-text-secondary);
+  min-height: 40px; display: flex; align-items: center; justify-content: center;
+  margin-bottom: var(--space-4); line-height: 1.5;
+}
+.flow-controls {
+  display: flex; align-items: center; justify-content: center; gap: var(--space-3);
+}
+.flow-controls button {
+  padding: var(--space-2) var(--space-5); border: none;
+  border-radius: var(--radius-sm); cursor: pointer;
+  font-family: var(--font-body); font-size: var(--text-sm); font-weight: 600;
+  transition: all var(--duration-fast);
+}
+.flow-next { background: var(--color-accent); color: white; }
+.flow-next:hover { background: var(--color-accent-hover); }
+.flow-restart { background: var(--color-border-light); color: var(--color-text-secondary); }
+.flow-restart:hover { background: var(--color-border); }
+.flow-progress { font-size: var(--text-xs); color: var(--color-text-muted); }
+
+/* ===== CALLOUT ===== */
+.callout {
+  display: flex; gap: var(--space-4); padding: var(--space-5);
+  border-radius: var(--radius-md); margin: var(--space-8) 0;
+  border-left: 4px solid;
+}
+.callout-accent { border-color: var(--color-accent); background: var(--color-accent-light); }
+.callout-info { border-color: var(--color-info); background: var(--color-info-light); }
+.callout-warning { border-color: var(--color-error); background: var(--color-error-light); }
+.callout-icon { font-size: 1.5rem; flex-shrink: 0; }
+.callout-content { font-size: var(--text-sm); line-height: var(--leading-normal); }
+.callout-title { display: block; font-weight: 600; margin-bottom: var(--space-1); }
+.callout-content p { margin: 0; }
+
+/* ===== PATTERN CARDS ===== */
+.pattern-cards {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-4); margin: var(--space-8) 0;
+}
+.pattern-card {
+  background: var(--color-surface); border-radius: var(--radius-md);
+  padding: var(--space-6); box-shadow: var(--shadow-sm);
+  transition: transform var(--duration-normal) var(--ease-out), box-shadow var(--duration-normal);
+}
+.pattern-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+.pattern-icon {
+  width: 40px; height: 40px; border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem; margin-bottom: var(--space-3);
+}
+.pattern-title {
+  font-family: var(--font-display); font-weight: 600;
+  font-size: var(--text-base); margin-bottom: var(--space-2);
+}
+.pattern-desc { font-size: var(--text-sm); color: var(--color-text-secondary); line-height: 1.5; }
+
+/* ===== FILE TREE ===== */
+.file-tree { font-family: var(--font-mono); font-size: var(--text-sm); margin: var(--space-6) 0; }
+.ft-folder, .ft-file { padding: var(--space-2) var(--space-3); border-left: 2px solid var(--color-border-light); margin-left: var(--space-4); }
+.ft-folder > .ft-name { color: var(--color-accent); font-weight: 600; }
+.ft-desc { color: var(--color-text-secondary); font-family: var(--font-body); margin-left: var(--space-2); font-size: var(--text-xs); }
+.ft-children { margin-left: var(--space-4); }
+
+/* ===== STEP CARDS ===== */
+.step-cards { display: flex; flex-direction: column; gap: var(--space-3); margin: var(--space-6) 0; }
+.step-card {
+  display: flex; align-items: flex-start; gap: var(--space-4);
+  padding: var(--space-4) var(--space-5); background: var(--color-surface);
+  border-radius: var(--radius-md); border-left: 3px solid var(--color-accent);
+  box-shadow: var(--shadow-sm);
+}
+.step-num {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--color-accent); color: white; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); flex-shrink: 0;
+}
+.step-body strong { font-family: var(--font-display); }
+.step-body p { margin: var(--space-1) 0 0; color: var(--color-text-secondary); font-size: var(--text-sm); }
+
+/* ===== ICON ROWS ===== */
+.icon-rows { display: flex; flex-direction: column; gap: var(--space-3); margin: var(--space-6) 0; }
+.icon-row {
+  display: flex; align-items: center; gap: var(--space-4);
+  padding: var(--space-4); background: var(--color-surface);
+  border-radius: var(--radius-md); box-shadow: var(--shadow-sm);
+}
+.icon-circle {
+  width: 44px; height: 44px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.15rem; flex-shrink: 0;
+}
+.icon-row strong { display: block; font-family: var(--font-display); font-size: var(--text-base); }
+.icon-row p { margin: var(--space-1) 0 0; color: var(--color-text-secondary); font-size: var(--text-sm); }
+
+/* ===== ANIMATIONS ===== */
+.animate-in {
+  opacity: 0; transform: translateY(20px);
+  transition: opacity var(--duration-slow) var(--ease-out),
+              transform var(--duration-slow) var(--ease-out);
+}
+.animate-in.visible { opacity: 1; transform: translateY(0); }
+.stagger-children > .animate-in {
+  transition-delay: calc(var(--stagger-index, 0) * var(--stagger-delay));
+}
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== TERM TOOLTIPS ===== */
+.term {
+  border-bottom: 1.5px dashed var(--color-accent-muted);
+  cursor: pointer; position: relative;
+}
+.term:hover, .term.active { border-bottom-color: var(--color-accent); color: var(--color-accent); }
+.term-tooltip {
+  position: fixed; background: var(--color-bg-code); color: #CDD6F4;
+  padding: var(--space-3) var(--space-4); border-radius: var(--radius-sm);
+  font-size: var(--text-sm); font-family: var(--font-body);
+  line-height: var(--leading-normal);
+  width: max(200px, min(320px, 80vw));
+  box-shadow: var(--shadow-lg); pointer-events: none;
+  opacity: 0; transition: opacity var(--duration-fast); z-index: 10000;
+}
+.term-tooltip::after {
+  content: ''; position: absolute; top: 100%; left: 50%;
+  transform: translateX(-50%); border: 6px solid transparent;
+  border-top-color: var(--color-bg-code);
+}
+.term-tooltip.visible { opacity: 1; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  :root { --text-4xl: 1.875rem; --text-5xl: 2.25rem; --text-6xl: 3rem; }
+  .translation-block { grid-template-columns: 1fr; }
+  .translation-english { border-left: none; border-top: 3px solid var(--color-accent); }
+  .pattern-cards { grid-template-columns: 1fr 1fr; }
+  .hero-stats { gap: var(--space-6); }
+  .flow-actors { flex-direction: column; }
+  .flow-actor-icon { width: 48px; height: 48px; }
+}
+@media (max-width: 480px) {
+  :root { --text-4xl: 1.5rem; --text-5xl: 1.875rem; --text-6xl: 2.25rem; }
+  .module { padding: var(--space-8) var(--space-4); }
+  .pattern-cards { grid-template-columns: 1fr; }
+  .hero-stats { flex-direction: column; gap: var(--space-4); }
+  .nav-dots { gap: var(--space-1); }
+  .nav-dot { width: 8px; height: 8px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ===== NAVIGATION ===== -->
+<nav class="nav">
+  <div class="progress-bar" id="progress-bar"></div>
+  <div class="nav-inner">
+    <span class="nav-title">⬡ shadcn/ui 课程</span>
+    <div class="nav-dots">
+      <button class="nav-dot" data-target="module-1" data-tooltip="初识 shadcn/ui" role="tab" aria-label="模块 1"></button>
+      <button class="nav-dot" data-target="module-2" data-tooltip="快速上手" role="tab" aria-label="模块 2"></button>
+      <button class="nav-dot" data-target="module-3" data-tooltip="组件详解" role="tab" aria-label="模块 3"></button>
+      <button class="nav-dot" data-target="module-4" data-tooltip="样式定制" role="tab" aria-label="模块 4"></button>
+      <button class="nav-dot" data-target="module-5" data-tooltip="高级技巧" role="tab" aria-label="模块 5"></button>
+    </div>
+  </div>
+</nav>
+
+<!-- ===== HERO ===== -->
+<section class="hero" id="hero">
+  <div class="hero-content">
+    <div class="hero-badge">🟢 交互式课程</div>
+    <h1 class="hero-title">
+      掌握 <span class="accent">shadcn/ui</span><br>构建现代 React 界面
+    </h1>
+    <p class="hero-desc">
+      从零开始学习 shadcn/ui —— 完全可定制的 React 组件库。
+      通过交互式代码示例、实时测验和动画演示，深入理解组件化开发的核心思想。
+    </p>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-num">5</div>
+        <div class="hero-stat-label">学习模块</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num">15+</div>
+        <div class="hero-stat-label">代码示例</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num">5</div>
+        <div class="hero-stat-label">互动测验</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num">∞</div>
+        <div class="hero-stat-label">可定制性</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== MODULE 1: 初识 shadcn/ui ===== -->
+<section class="module" id="module-1" style="background: var(--color-bg-warm)">
+  <div class="module-content">
+    <header class="module-header animate-in">
+      <span class="module-number">01</span>
+      <h1 class="module-title">初识 shadcn/ui</h1>
+      <p class="module-subtitle">了解 shadcn/ui 是什么、为什么选择它，以及它如何革新组件开发的方式</p>
+    </header>
+
+    <div class="module-body">
+      <section class="screen animate-in">
+        <h2 class="screen-heading">什么是 shadcn/ui？</h2>
+        <p style="margin-bottom: var(--space-6); line-height: var(--leading-loose);">
+          shadcn/ui 是一个可重用的 React 组件库，它基于
+          <span class="term" data-definition="Radix UI 是一个无样式的 UI 原语库，提供无障碍交互的基础构建块，就像积木的底层零件">Radix UI</span>
+          构建。与传统的 UI 库不同，shadcn/ui 的组件代码直接复制到你的项目中，这意味着你拥有完全的控制权。
+        </p>
+
+        <div class="pattern-cards stagger-children">
+          <div class="pattern-card animate-in" style="border-top: 3px solid var(--color-actor-1)">
+            <div class="pattern-icon" style="background: var(--color-accent-light)">🎨</div>
+            <h4 class="pattern-title">完全可定制</h4>
+            <p class="pattern-desc">通过 CSS 变量控制所有样式，组件代码在你手中，随意修改</p>
+          </div>
+          <div class="pattern-card animate-in" style="border-top: 3px solid var(--color-actor-2)">
+            <div class="pattern-icon" style="background: var(--color-info-light)">🔒</div>
+            <h4 class="pattern-title">类型安全</h4>
+            <p class="pattern-desc">基于 TypeScript 构建，拥有完整的类型定义和智能提示</p>
+          </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- MODULE 2 -->
+  <section class="module" id="module-2" style="background:var(--color-bg)">
+    <div class="module-content">
+      <header class="module-header animate-in"><span class="module-number">02</span><h1 class="module-title">快速上手</h1><p class="module-subtitle">从零开始，3 步搭建你的第一个 shadcn/ui 项目</p></header>
+      <section class="screen animate-in">
+        <h2 class="screen-heading">初始化命令详解</h2>
+        <div class="translation-block">
+          <div class="translation-code"><span class="translation-label">CODE</span><pre><code><span class="code-comment">// 第一步：创建 Next.js 项目</span>
+<span class="code-keyword">npx</span> create-next-app@latest my-project
+<span class="code-keyword">cd</span> my-project
+
+<span class="code-comment">// 第二步：初始化 shadcn/ui</span>
+<span class="code-keyword">npx</span> shadcn@latest init
+
+<span class="code-comment">// 第三步：添加组件</span>
+<span class="code-keyword">npx</span> shadcn@latest add button card input</code></pre></div>
+          <div class="translation-english"><span class="translation-label">PLAIN ENGLISH</span><div class="translation-lines"><p class="tl">用 Next.js 脚手架创建新项目</p><p class="tl">进入项目目录</p><p class="tl">运行 shadcn 初始化，自动配置 Tailwind CSS</p><p class="tl">一行命令添加 Button、Card、Input</p></div></div>
+        </div>
+        <div class="callout callout-tip"><strong>💡</strong> <code>npx shadcn@latest init</code> 自动检测你的框架类型。</div>
+      </section>
+      <section class="screen animate-in">
+        <h2 class="screen-heading">数据流动画：安装流程</h2>
+        <div class="flow-animation">
+          <div class="flow-actors">
+            <div class="flow-actor" id="flow-actor-1"><div class="flow-actor-icon" style="background:var(--color-actor-2)">你</div><span>开发者</span></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-actor" id="flow-actor-2"><div class="flow-actor-icon" style="background:var(--color-actor-1)">CLI</div><span>shadcn</span></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-actor" id="flow-actor-3"><div class="flow-actor-icon" style="background:var(--color-actor-3)">📁</div><span>项目</span></div>
+          </div>
+          <div class="flow-step-label" id="flow-label">点击「下一步」开始</div>
+          <div class="flow-controls"><button onclick="flowNext()">下一步</button><button onclick="flowReset()">重置</button><span class="flow-progress" id="flow-progress">0 / 4</span></div>
+        </div>
+      </section>
+      <section class="screen animate-in" id="quiz2-section">
+        <h2 class="screen-heading">小测验</h2>
+        <div class="quiz-container">
+          <div class="quiz-question-block" data-correct="option-c">
+            <h3 class="quiz-question">运行 <code>npx shadcn@latest add button</code> 后，Button 组件的代码会出现在哪里？</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="option-a" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>node_modules 目录</span></button>
+              <button class="quiz-option" data-value="option-b" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>npm 远程仓库</span></button>
+              <button class="quiz-option" data-value="option-c" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>你的项目 components/ui/ 目录</span></button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+          <button class="quiz-check-btn" onclick="checkQuiz('quiz2-section')">检查答案</button>
+          <button class="quiz-reset-btn" onclick="resetQuiz('quiz2-section')">重试</button>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- MODULE 3 -->
+  <section class="module" id="module-3" style="background:var(--color-bg-warm)">
+    <div class="module-content">
+      <header class="module-header animate-in"><span class="module-number">03</span><h1 class="module-title">组件详解</h1><p class="module-subtitle">深入理解 Button、Card、Input 等核心组件的工作原理</p></header>
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Button 组件的 Variant 系统</h2>
+        <div class="translation-block">
+          <div class="translation-code"><span class="translation-label">CODE</span><pre><code><span class="code-keyword">import</span> { Button } <span class="code-keyword">from</span> <span class="code-string">"@/components/ui/button"</span>
+
+<span class="code-keyword">export default function</span> <span class="code-function">Example</span>() {
+  <span class="code-keyword">return</span> (
+    <span class="code-tag">&lt;div</span> className=<span class="code-string">"flex gap-2"</span><span class="code-tag">&gt;</span>
+      <span class="code-tag">&lt;Button&gt;</span>默认<span class="code-tag">&lt;/Button&gt;</span>
+      <span class="code-tag">&lt;Button</span> variant=<span class="code-string">"secondary"</span><span class="code-tag">&gt;</span>次要<span class="code-tag">&lt;/Button&gt;</span>
+      <span class="code-tag">&lt;Button</span> variant=<span class="code-string">"destructive"</span><span class="code-tag">&gt;</span>危险<span class="code-tag">&lt;/Button&gt;</span>
+      <span class="code-tag">&lt;Button</span> variant=<span class="code-string">"outline"</span><span class="code-tag">&gt;</span>边框<span class="code-tag">&lt;/Button&gt;</span>
+      <span class="code-tag">&lt;Button</span> variant=<span class="code-string">"ghost"</span><span class="code-tag">&gt;</span>幽灵<span class="code-tag">&lt;/Button&gt;</span>
+      <span class="code-tag">&lt;Button</span> variant=<span class="code-string">"link"</span><span class="code-tag">&gt;</span>链接<span class="code-tag">&lt;/Button&gt;</span>
+    <span class="code-tag">&lt;/div&gt;</span>
+  )
+}</code></pre></div>
+          <div class="translation-english"><span class="translation-label">PLAIN ENGLISH</span><div class="translation-lines"><p class="tl">从项目 UI 组件目录导入 Button</p><p class="tl">默认样式按钮</p><p class="tl">secondary = 灰色次要按钮</p><p class="tl">destructive = 红色危险操作按钮</p><p class="tl">outline = 只有边框的按钮</p><p class="tl">ghost = 几乎透明的按钮</p><p class="tl">link = 看起来像超链接的按钮</p></div></div>
+        </div>
+        <div class="callout callout-info"><strong>💡</strong> variant 系统基于 <code>class-variance-authority</code> (cva) 库实现，你可以轻松添加自定义 variant。</div>
+      </section>
+      <section class="screen animate-in" id="quiz3-section">
+        <h2 class="screen-heading">小测验</h2>
+        <div class="quiz-container">
+          <div class="quiz-question-block" data-correct="option-a">
+            <h3 class="quiz-question">shadcn/ui 的 variant 系统基于哪个库实现？</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="option-a" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>class-variance-authority (cva)</span></button>
+              <button class="quiz-option" data-value="option-b" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>styled-components</span></button>
+              <button class="quiz-option" data-value="option-c" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Tailwind CSS 原生</span></button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+          <button class="quiz-check-btn" onclick="checkQuiz('quiz3-section')">检查答案</button>
+          <button class="quiz-reset-btn" onclick="resetQuiz('quiz3-section')">重试</button>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- MODULE 4 -->
+  <section class="module" id="module-4" style="background:var(--color-bg)">
+    <div class="module-content">
+      <header class="module-header animate-in"><span class="module-number">04</span><h1 class="module-title">样式定制</h1><p class="module-subtitle">使用 CSS 变量自定义组件外观，打造你的品牌风格</p></header>
+      <section class="screen animate-in">
+        <h2 class="screen-heading">CSS 变量系统</h2>
+        <div class="translation-block">
+          <div class="translation-code"><span class="translation-label">CODE</span><pre><code><span class="code-comment">/* globals.css */</span>
+<span class="code-tag">:root</span> {
+  <span class="code-property">--primary</span>: <span class="code-number">222.2</span> <span class="code-number">47.4%</span> <span class="code-number">11.2%</span>;
+  <span class="code-property">--primary-foreground</span>: <span class="code-number">210</span> <span class="code-number">40%</span> <span class="code-number">98%</span>;
+  <span class="code-property">--secondary</span>: <span class="code-number">210</span> <span class="code-number">40%</span> <span class="code-number">96.1%</span>;
+  <span class="code-property">--secondary-foreground</span>: <span class="code-number">222.2</span> <span class="code-number">47.4%</span> <span class="code-number">11.2%</span>;
+  <span class="code-property">--accent</span>: <span class="code-number">210</span> <span class="code-number">40%</span> <span class="code-number">96.1%</span>;
+  <span class="code-property">--destructive</span>: <span class="code-number">0</span> <span class="code-number">84.2%</span> <span class="code-number">60.2%</span>;
+  <span class="code-property">--radius</span>: <span class="code-number">0.5rem</span>;
+}</code></pre></div>
+          <div class="translation-english"><span class="translation-label">PLAIN ENGLISH</span><div class="translation-lines"><p class="tl">在 CSS 根变量中定义主色调（HSL 格式）</p><p class="tl">主色调对应的前景色（通常是文字颜色）</p><p class="tl">次要背景色</p><p class="tl">危险操作的颜色（红色）</p><p class="tl">全局圆角大小</p></div></div>
+        </div>
+        <div class="callout callout-tip"><strong>💡</strong> shadcn/ui 使用 HSL 颜色格式，方便通过修改单个值来生成明暗变体。</div>
+      </section>
+      <section class="screen animate-in" id="quiz4-section">
+        <h2 class="screen-heading">小测验</h2>
+        <div class="quiz-container">
+          <div class="quiz-question-block" data-correct="option-b">
+            <h3 class="quiz-question">shadcn/ui 使用什么颜色格式来定义 CSS 变量？</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="option-a" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>HEX（如 #3B82F6）</span></button>
+              <button class="quiz-option" data-value="option-b" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>HSL（色相 饱和度 亮度）</span></button>
+              <button class="quiz-option" data-value="option-c" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>RGB（红 绿 蓝）</span></button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+          <button class="quiz-check-btn" onclick="checkQuiz('quiz4-section')">检查答案</button>
+          <button class="quiz-reset-btn" onclick="resetQuiz('quiz4-section')">重试</button>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- MODULE 5 -->
+  <section class="module" id="module-5" style="background:var(--color-bg-warm)">
+    <div class="module-content">
+      <header class="module-header animate-in"><span class="module-number">05</span><h1 class="module-title">高级技巧</h1><p class="module-subtitle">掌握创建组件变体和动态组件的高级方法</p></header>
+      <section class="screen animate-in">
+        <h2 class="screen-heading">用 cva 创建自定义 Variant</h2>
+        <div class="translation-block">
+          <div class="translation-code"><span class="translation-label">CODE</span><pre><code><span class="code-keyword">import</span> { cva } <span class="code-keyword">from</span> <span class="code-string">"class-variance-authority"</span>
+
+<span class="code-keyword">const</span> buttonVariants = <span class="code-function">cva</span>(
+  <span class="code-string">"inline-flex items-center rounded-md"</span>,
+  {
+    <span class="code-property">variants</span>: {
+      <span class="code-property">intent</span>: {
+        <span class="code-property">primary</span>: <span class="code-string">"bg-blue-600 text-white"</span>,
+        <span class="code-property">danger</span>: <span class="code-string">"bg-red-600 text-white"</span>,
+        <span class="code-property">ghost</span>: <span class="code-string">"hover:bg-gray-100"</span>,
+      },
+      <span class="code-property">size</span>: {
+        <span class="code-property">sm</span>: <span class="code-string">"h-8 px-3 text-xs"</span>,
+        <span class="code-property">lg</span>: <span class="code-string">"h-10 px-6 text-base"</span>,
+      },
+    },
+    <span class="code-property">defaultVariants</span>: {
+      <span class="code-property">intent</span>: <span class="code-string">"primary"</span>,
+      <span class="code-property">size</span>: <span class="code-string">"sm"</span>,
+    },
+  }
+)</code></pre></div>
+          <div class="translation-english"><span class="translation-label">PLAIN ENGLISH</span><div class="translation-lines"><p class="tl">导入 cva（class-variance-authority）工具</p><p class="tl">定义按钮的基础样式（内联flex、圆角）</p><p class="tl">定义三种 intent（意图）：主色、危险、幽灵</p><p class="tl">定义两种尺寸：小和大</p><p class="tl">设置默认值：主色 + 小尺寸</p></div></div>
+        </div>
+      </section>
+      <section class="screen animate-in" id="quiz5-section">
+        <h2 class="screen-heading">小测验</h2>
+        <div class="quiz-container">
+          <div class="quiz-question-block" data-correct="option-a">
+            <h3 class="quiz-question">cva 的 defaultVariants 的作用是什么？</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="option-a" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>不传 variant 时使用的默认值</span></button>
+              <button class="quiz-option" data-value="option-b" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>强制所有组件使用相同的样式</span></button>
+              <button class="quiz-option" data-value="option-c" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>覆盖 Tailwind CSS 的默认配置</span></button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+          <button class="quiz-check-btn" onclick="checkQuiz('quiz5-section')">检查答案</button>
+          <button class="quiz-reset-btn" onclick="resetQuiz('quiz5-section')">重试</button>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer"><p>🌿 shadcn/ui 交互式课程 — 由 OpenClaw 自动生成</p></footer>
+
+  <script>
+  // Progress bar
+  function updateProgressBar(){var s=window.scrollY,h=document.documentElement.scrollHeight-window.innerHeight,p=s/h*100;document.getElementById('progressBar').style.width=p+'%';}
+  window.addEventListener('scroll',function(){requestAnimationFrame(updateProgressBar);},{passive:true});
+
+  // Scroll to module
+  function scrollToModule(id){document.getElementById(id).scrollIntoView({behavior:'smooth'});}
+
+  // Intersection Observer for animations
+  var observer=new IntersectionObserver(function(entries){entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target);}});},{rootMargin:'0px 0px -10% 0px',threshold:0.1});
+  document.querySelectorAll('.animate-in').forEach(function(el){observer.observe(el);});
+
+  // Nav dots
+  var moduleIds=['hero','module-1','module-2','module-3','module-4','module-5'];
+  var navDots=document.querySelectorAll('.nav-dot');
+  window.addEventListener('scroll',function(){
+    var scrollPos=window.scrollY+200;
+    var current=0;
+    moduleIds.forEach(function(id,i){var el=document.getElementById(id);if(el&&el.offsetTop<=scrollPos)current=i;});
+    navDots.forEach(function(dot,i){dot.classList.remove('active');dot.classList.remove('visited');if(i<current)dot.classList.add('visited');if(i===current)dot.classList.add('active');});
+  },{passive:true});
+
+  // Quiz
+  function selectOption(btn){var block=btn.closest('.quiz-question-block');block.querySelectorAll('.quiz-option').forEach(function(o){o.classList.remove('selected');});btn.classList.add('selected');}
+  function getExplanation(block,correct){
+    if(correct)return '正确！理解了 shadcn/ui 的核心概念。';
+    var h=block.querySelector('.quiz-question').textContent;
+    return '再想想。提示：回顾课程内容中的相关部分。';
+  }
+  function checkQuiz(sectionId){
+    var container=document.querySelector('#'+sectionId+' .quiz-container');
+    var questions=container.querySelectorAll('.quiz-question-block');
+    var correct=0;
+    questions.forEach(function(q){
+      var sel=q.querySelector('.quiz-option.selected');
+      var fb=q.querySelector('.quiz-feedback');
+      var cv=q.dataset.correct;
+      if(!sel){fb.textContent='先选一个答案！';fb.className='quiz-feedback show warning';return;}
+      if(sel.dataset.value===cv){correct++;sel.classList.add('correct');fb.innerHTML='<strong>正确！</strong> '+getExplanation(q,true);fb.className='quiz-feedback show success';}
+      else{sel.classList.add('incorrect');q.querySelector('[data-value="'+cv+'"]').classList.add('correct');fb.innerHTML='<strong>再想想。</strong> '+getExplanation(q,false);fb.className='quiz-feedback show error';}
+      q.querySelectorAll('.quiz-option').forEach(function(o){o.style.pointerEvents='none';});
+    });
+  }
+  function resetQuiz(sectionId){
+    var container=document.querySelector('#'+sectionId+' .quiz-container');
+    container.querySelectorAll('.quiz-option').forEach(function(o){o.classList.remove('selected','correct','incorrect');o.style.pointerEvents='auto';});
+    container.querySelectorAll('.quiz-feedback').forEach(function(f){f.className='quiz-feedback';f.textContent='';});
+  }
+
+  // Chat animation
+  var chatStates={};
+  function playChatNext(chatId){
+    if(!chatStates[chatId])chatStates[chatId]={index:0};
+    var state=chatStates[chatId];
+    var msgs=document.querySelectorAll('#'+chatId+'-messages .chat-message');
+    if(state.index>=msgs.length)return;
+    var msg=msgs[state.index];
+    var sender=msg.dataset.sender;
+    var typing=document.getElementById(chatId+'-typing');
+    var avatar=document.getElementById(chatId+'-typing-avatar');
+    avatar.textContent=sender==='user'?'你':'CLI';
+    avatar.style.background=sender==='user'?'var(--color-actor-2)':'var(--color-actor-1)';
+    typing.style.display='flex';
+    setTimeout(function(){typing.style.display='none';msg.style.display='flex';state.index++;document.getElementById(chatId+'-progress').textContent=state.index+' / '+msgs.length;},800);
+  }
+  function playChatAll(chatId){var iv=setInterval(function(){var s=chatStates[chatId];if(!s||s.index>=document.querySelectorAll('#'+chatId+'-messages .chat-message').length){clearInterval(iv);return;}playChatNext(chatId);},1200);}
+  function resetChat(chatId){chatStates[chatId]={index:0};document.querySelectorAll('#'+chatId+'-messages .chat-message').forEach(function(m){m.style.display='none';});document.getElementById(chatId+'-progress').textContent='0 / '+document.querySelectorAll('#'+chatId+'-messages .chat-message').length;}
+
+  // Flow animation
+  var flowSteps=[
+    {highlight:'flow-actor-1',label:'你打开终端，准备安装 shadcn/ui'},
+    {highlight:'flow-actor-2',label:'shadcn CLI 检测你的项目框架和配置'},
+    {highlight:'flow-actor-2',label:'CLI 自动配置 Tailwind CSS、路径别名和 CSS 变量'},
+    {highlight:'flow-actor-3',label:'组件源码被复制到你的 components/ui/ 目录，完成！'},
+  ];
+  var flowStep=0;
+  function flowNext(){
+    if(flowStep>=flowSteps.length)return;
+    var step=flowSteps[flowStep];
+    document.querySelectorAll('.flow-actor').forEach(function(a){a.classList.remove('active');});
+    document.getElementById(step.highlight).classList.add('active');
+    document.getElementById('flow-label').textContent=step.label;
+    flowStep++;
+    document.getElementById('flow-progress').textContent=Math.min(flowStep,flowSteps.length)+' / '+flowSteps.length;
+  }
+  function flowReset(){flowStep=0;document.querySelectorAll('.flow-actor').forEach(function(a){a.classList.remove('active');});document.getElementById('flow-label').textContent='点击「下一步」开始';document.getElementById('flow-progress').textContent='0 / '+flowSteps.length;}
+  </script>
+</body>
+</html>
