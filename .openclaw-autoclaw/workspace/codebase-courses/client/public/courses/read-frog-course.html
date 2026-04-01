@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🐸 阅读蛙 Read Frog — 代码深度解读课程;</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400;1,9..40,500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--cb:#FAF7F2;--cw:#F5F0E8;--cc:#1E1E2E;--ct:#2C2A28;--cs:#6B6560;--cm:#9E9790;--brd:#E5DFD6;--brl:#EEEBE5;--sf:#FFF;--sw:#FDF9F3;--ac:#2A7B9B;--ach:#226B87;--acl:#E4F2F7;--acm:#5AABCA;--ok:#2D8B55;--okl:#E8F5EE;--err:#C93B3B;--erl:#FDE8E8;--a1:#D94F30;--a2:#2A7B9B;--a3:#7B6DAA;--a4:#D4A843;--a5:#2D8B55;--fd:'Bricolage Grotesque',Georgia,serif;--fb:'DM Sans',-apple-system,sans-serif;--fm:'JetBrains Mono','Fira Code',Consolas,monospace;--txs:.75rem;--tsm:.875rem;--tb:1rem;--tlg:1.125rem;--txl:1.25rem;--t2:1.5rem;--t3:1.875rem;--t4:2.25rem;--t5:3rem;--t6:3.75rem;--lt:1.15;--ln:1.6;--s1:.25rem;--s2:.5rem;--s3:.75rem;--s4:1rem;--s5:1.25rem;--s6:1.5rem;--s8:2rem;--s12:3rem;--s16:4rem;--mw:800px;--mww:1000px;--nh:50px;--rs:8px;--rm:12px;--rl:16px;--rf:9999px;--ss:0 1px 2px rgba(44,42,40,.05);--sm:0 4px 12px rgba(44,42,40,.08);--sl:0 8px 24px rgba(44,42,40,.1);--eo:cubic-bezier(.16,1,.3,1);--df:150ms;--dn:300ms;--ds:500ms;--sd:120ms}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}html{scroll-snap-type:y proximity;scroll-behavior:smooth}
+body{font-family:var(--fb);background:var(--cb);background-image:radial-gradient(ellipse at 20% 50%,rgba(42,123,155,.03) 0%,transparent 50%);color:var(--ct);line-height:var(--ln);-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--brd);border-radius:var(--rf)}
+pre,code{white-space:pre-wrap;word-break:break-word;overflow-x:hidden}
+.nav{position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(250,247,242,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--brl);height:var(--nh)}
+.pb{position:absolute;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--ac),var(--acm));transition:width .1s linear}
+.ni{max-width:var(--mww);margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:100%;padding:0 var(--s6)}
+.nt{font-family:var(--fd);font-weight:700;font-size:var(--tsm);color:var(--ac)}.nd{display:flex;gap:var(--s2)}
+.ndot{width:10px;height:10px;border-radius:50%;border:2px solid var(--cm);background:0 0;cursor:pointer;transition:all var(--dn)}
+.ndot.active{border-color:var(--ac);background:var(--ac);box-shadow:0 0 0 3px rgba(42,123,155,.2)}.ndot.visited{background:var(--ac);border-color:var(--ac)}
+.mod{min-height:100dvh;min-height:100vh;scroll-snap-align:start;padding:var(--s16) var(--s6);padding-top:calc(var(--nh) + var(--s12))}
+.mc{max-width:var(--mw);margin:0 auto}.mh{margin-bottom:var(--s12)}.mn{font-family:var(--fd);font-weight:800;font-size:var(--t6);color:var(--ac);opacity:.15;line-height:1;margin-bottom:var(--s2)}
+.mtt{font-family:var(--fd);font-weight:700;font-size:var(--t4);line-height:var(--lt);margin-bottom:var(--s3)}.ms{font-size:var(--tlg);color:var(--cs);max-width:600px}
+.sc{margin-bottom:var(--s12)}.sh{font-family:var(--fd);font-weight:600;font-size:var(--t2);margin-bottom:var(--s6)}
+.ai{opacity:0;transform:translateY(20px);transition:opacity var(--ds) var(--eo),transform var(--ds) var(--eo)}.ai.v{opacity:1;transform:translateY(0)}
+.stg>.ai{transition-delay:calc(var(--si,0)*var(--sd))}
+@keyframes fsu{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.tb{display:grid;grid-template-columns:1fr 1fr;gap:0;border-radius:var(--rm);overflow:hidden;box-shadow:var(--sm);margin:var(--s8) 0}
+.tc{background:var(--cc);color:#CDD6F4;padding:var(--s6);font-family:var(--fm);font-size:var(--tsm);line-height:1.7;position:relative;overflow:hidden}
+.tc pre,.tc code{white-space:pre-wrap;word-break:break-word;overflow:hidden}
+.te{background:var(--sw);padding:var(--s6);font-size:var(--tsm);line-height:1.7;border-left:3px solid var(--ac)}
+.tll{position:absolute;top:var(--s2);right:var(--s3);font-size:var(--txs);text-transform:uppercase;letter-spacing:.1em;opacity:.5;font-family:var(--fm)}
+.te .tll{color:var(--cm);position:relative;top:auto;right:auto;display:block;margin-bottom:var(--s2)}
+.pl{margin-bottom:var(--s2);color:var(--cs)}.pl:last-child{margin-bottom:0}
+.ck{color:#CBA6F7}.cst{color:#A6E3A1}.cfn{color:#89B4FA}.cmc{color:#6C7086}.cnu{color:#FAB387}.cpr{color:#F9E2AF}.cop{color:#94E2D5}
+.pc{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--s4)}
+.pcd{background:var(--sf);border-radius:var(--rm);padding:var(--s6);box-shadow:var(--ss);transition:transform var(--dn) var(--eo),box-shadow var(--dn)}.pcd:hover{transform:translateY(-4px);box-shadow:var(--sm)}
+.pic{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.25rem;margin-bottom:var(--s3)}
+.ptt{font-family:var(--fd);font-weight:600;font-size:var(--tb);margin-bottom:var(--s2)}.pdc{font-size:var(--tsm);color:var(--cs);line-height:var(--ln)}
+.cal{display:flex;gap:var(--s4);padding:var(--s5);border-radius:var(--rm);margin:var(--s8) 0}
+.cal-a{background:var(--acl);border-left:4px solid var(--ac)}.cal-i{background:#E4F2F7;border-left:4px solid var(--ac)}
+.cic{font-size:1.5rem;flex-shrink:0}.cal-t{font-weight:600;margin-bottom:var(--s1)}.cal-c p{font-size:var(--tsm);color:var(--cs)}
+.ffdr{padding:var(--s2) var(--s3);border-left:2px solid var(--brl);margin-left:var(--s4)}.ffdr .fn{color:var(--ac);font-weight:600}
+.ffl{padding:var(--s2) var(--s3);border-left:2px solid var(--brl);margin-left:var(--s4)}.ffl .fn{color:var(--ct)}
+.fdd{color:var(--cs);font-family:var(--fb);margin-left:var(--s2);font-size:var(--txs)}.ftc{margin-left:var(--s4)}
+.stcs{display:flex;flex-direction:column;gap:var(--s3)}
+.sti{display:flex;align-items:flex-start;gap:var(--s4);padding:var(--s4) var(--s5);background:var(--sf);border-radius:var(--rm);border-left:3px solid var(--ac);box-shadow:var(--ss)}
+.stn{width:32px;height:32px;border-radius:50%;background:var(--ac);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-family:var(--fd);flex-shrink:0;font-size:var(--tsm)}
+.stb strong{display:block;margin-bottom:var(--s1)}.stb p{color:var(--cs);font-size:var(--tsm);margin:0}
+.blist{display:flex;flex-direction:column;gap:var(--s2);margin:var(--s6) 0}
+.bitem{display:flex;align-items:center;gap:var(--s4);padding:var(--s3) var(--s4);border:1px solid var(--brl);border-radius:var(--rs);transition:border-color var(--df)}.bitem:hover{border-color:var(--acm)}
+.bcode{font-family:var(--fm);font-size:var(--tsm);background:var(--cc);color:#CBA6F7;padding:var(--s1) var(--s3);border-radius:var(--rs);white-space:nowrap}
+.bdesc{font-size:var(--tsm);color:var(--cs)}
+.qc{margin:var(--s8) 0}.qb{margin-bottom:var(--s6)}.qq{font-family:var(--fd);font-weight:600;font-size:var(--tlg);margin-bottom:var(--s4)}
+.qopts{display:flex;flex-direction:column;gap:var(--s2)}
+.qo{display:flex;align-items:center;gap:var(--s3);padding:var(--s3) var(--s4);border:2px solid var(--brd);border-radius:var(--rs);background:var(--sf);cursor:pointer;width:100%;text-align:left;font-size:var(--tsm);transition:border-color var(--df),background var(--df);font-family:var(--fb)}
+.qo:hover{border-color:var(--acm)}.qo.sel{border-color:var(--ac);background:var(--acl)}
+.qo.cok{border-color:var(--ok);background:var(--okl)}.qo.cno{border-color:var(--err);background:var(--erl)}
+.qr{width:18px;height:18px;border-radius:50%;border:2px solid var(--brd);transition:all var(--df);flex-shrink:0}
+.qo.sel .qr{border-color:var(--ac);background:var(--ac);box-shadow:inset 0 0 0 3px #fff}
+.qfb{max-height:0;overflow:hidden;opacity:0;transition:max-height var(--dn),opacity var(--dn);font-size:var(--tsm)}
+.qfb.sh{max-height:200px;opacity:1;padding:var(--s3);margin-top:var(--s2);border-radius:var(--rs)}
+.qfb.fok{background:var(--okl);color:var(--ok)}.qfb.fno{background:var(--erl);color:var(--err)}
+.qbtn{padding:var(--s2) var(--s5);border-radius:var(--rs);font-family:var(--fb);font-weight:600;font-size:var(--tsm);cursor:pointer;transition:all var(--df);border:0;margin-right:var(--s2)}
+.qb1{background:var(--ac);color:#fff}.qb1:hover{background:var(--ach)}.qb2{background:var(--sf);color:var(--ct);border:1px solid var(--brd)}
+.cw{background:var(--sf);border-radius:var(--rm);box-shadow:var(--sm);overflow:hidden;margin:var(--s8) 0}
+.cwh{background:var(--cc);color:#CDD6F4;padding:var(--s3) var(--s4);font-family:var(--fd);font-weight:600;font-size:var(--tsm)}
+.cms{padding:var(--s4);min-height:200px;display:flex;flex-direction:column;gap:var(--s3)}
+.cmsg{display:none;align-items:flex-start;gap:var(--s3);animation:fsu .3s var(--eo)}
+.cav{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:var(--txs);flex-shrink:0;font-family:var(--fd)}
+.cbb{background:var(--cw);padding:var(--s3) var(--s4);border-radius:12px 12px 12px 2px;max-width:85%}
+.csn{font-weight:600;font-size:var(--txs);display:block;margin-bottom:2px}.cbb p{font-size:var(--tsm)}
+.cty{display:none;align-items:center;gap:var(--s3);padding:var(--s2) var(--s4)}
+.tdy{width:8px;height:8px;border-radius:50%;background:var(--cm);animation:tb 1.4s infinite}.tdy:nth-child(2){animation-delay:.2s}.tdy:nth-child(3){animation-delay:.4s}
+@keyframes tb{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+.cctrl{display:flex;align-items:center;gap:var(--s3);padding:var(--s3) var(--s4);border-top:1px solid var(--brl)}
+.cctrl button{padding:var(--s2) var(--s4);border-radius:var(--rs);background:var(--ac);color:#fff;border:0;font-size:var(--txs);font-weight:600;cursor:pointer;font-family:var(--fd)}
+.cctrl button.sc2{background:var(--sf);color:var(--ct);border:1px solid var(--brd)}.cpr{font-size:var(--txs);color:var(--cm);margin-left:auto}
+.fa{background:var(--sf);border-radius:var(--rm);box-shadow:var(--sm);padding:var(--s8);margin:var(--s8) 0;text-align:center}
+.fas{display:flex;justify-content:center;align-items:center;gap:var(--s6);margin-bottom:var(--s8);flex-wrap:wrap}
+.far{display:flex;flex-direction:column;align-items:center;gap:var(--s2);padding:var(--s4);border-radius:var(--rm);transition:all var(--dn) var(--eo);min-width:90px}
+.far.act{box-shadow:0 0 0 3px var(--ac),0 0 20px rgba(42,123,155,.2);transform:scale(1.05)}
+.fari{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.4rem}.far span{font-size:var(--txs);font-weight:600;color:var(--cs)}
+.faw{font-size:var(--txl);color:var(--cm)}
+.fsl{padding:var(--s4);background:var(--cw);border-radius:var(--rs);font-size:var(--tsm);color:var(--cs);min-height:50px;display:flex;align-items:center;justify-content:center;margin-bottom:var(--s4)}
+.fctrl{display:flex;justify-content:center;align-items:center;gap:var(--s3)}
+.fctrl button{padding:var(--s2) var(--s4);border-radius:var(--rs);background:var(--ac);color:#fff;border:0;font-size:var(--txs);font-weight:600;cursor:pointer;font-family:var(--fd)}
+.fctrl button.sc2{background:var(--sf);color:var(--ct);border:1px solid var(--brd)}.fpr{font-size:var(--txs);color:var(--cm)}
+.tm{border-bottom:1.5px dashed var(--acm);cursor:pointer;position:relative}.tm:hover,.tm.act{border-bottom-color:var(--ac);color:var(--ac)}
+.ttp{position:fixed;background:var(--cc);color:#CDD6F4;padding:var(--s3) var(--s4);border-radius:var(--rs);font-size:var(--tsm);font-family:var(--fb);line-height:var(--ln);width:max(200px,min(320px,80vw));box-shadow:var(--sl);pointer-events:none;opacity:0;transition:opacity var(--df);z-index:10000}
+.ttp::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:6px solid transparent;border-top-color:var(--cc)}.ttp.v{opacity:1}
+.he{font-size:4rem;margin-bottom:var(--s4)}
+@media(max-width:768px){:root{--t4:1.875rem;--t5:2.25rem;--t6:3rem}.tb{grid-template-columns:1fr}.te{border-left:none;border-top:3px solid var(--ac)}.pc{grid-template-columns:1fr 1fr}.fas{flex-direction:column;align-items:center}}
+@media(max-width:480px){:root{--t4:1.5rem;--t5:1.875rem;--t6:2.25rem}.mod{padding:var(--s8) var(--s4)}.pc{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav class="nav"><div class="pb" id="pb"></div><div class="ni"><span class="nt">🐸 阅读蛙课程;</span><div class="nd"><button class="ndot" data-target="m1" aria-label="M1"></button><button class="ndot" data-target="m2" aria-label="M2"></button><button class="ndot" data-target="m3" aria-label="M3"></button><button class="ndot" data-target="m4" aria-label="M4"></button><button class="ndot" data-target="m5" aria-label="M5"></button></div></div></nav>
+
+<!-- MODULE 1 -->
+<section class="mod" id="m1" style="background:var(--cb)"><div class="mc">
+<header class="mh ai"><span class="mn">01</span><h1 class="mtt">一只小蛙如何读懂世界;</h1><p class="ms">阅读蛙是什么、为什么值得研究、以及当你打开一个网页时它做了什么;</p></header>
+<div class="mb">
+<section class="sc ai"><h2 class="sh">想象一个场景;</h2><div class="he">🐸</div><p style="font-size:var(--tlg);max-width:600px">你打开一篇英文论文，想快速理解内容。网页上直接显现中文翻译，原文和译文对照排列——这就是阅读蛙做的事。;</p><p style="margin-top:var(--s4);color:var(--cs)">它是一个<span class="tm" data-definition="浏览器插件是安装在你浏览器里的小程序，可以修改网页内容、拦截网络请求、在后台运行任务。">浏览器插件;</span>用<span class="tm" data-definition="大语言模型（LLM）通过海量文本训练学会了理解和生成人类语言。">AI</span>帮你翻译和理解网页内容。GitHub 上 <strong>5000+ Stars</strong>，开源免费。;</p></section>
+<section class="sc ai"><h2 class="sh">核心能力一览;</h2><div class="pc stg">
+<div class="pcd ai" style="border-top:3px solid var(--a2)"><div class="pic" style="background:var(--acl)">🌍</div><h4 class="ptt">沉浸式翻译;</h4><p class="pdc">整页翻译、双语对照、逐段翻译;</p></div>
+<div class="pcd ai" style="border-top:3px solid var(--a1)"><div class="pic" style="background:#FDEEE9">✂️</div><h4 class="ptt">划词翻译;</h4><p class="pdc">选中任何文字立刻看到翻译;</p></div>
+<div class="pcd ai" style="border-top:3px solid var(--a3)"><div class="pic" style="background:#F0ECF7">🎬</div><h4 class="ptt">字幕翻译;</h4><p class="pdc">YouTube 视频自动翻译字幕;</p></div>
+<div class="pcd ai" style="border-top:3px solid var(--a4)"><div class="pic" style="background:#FBF5E6">🤖</div><h4 class="ptt">20+ AI 服务商;</h4><p class="pdc">OpenAI、Anthropic、Google、DeepSeek 等;</p></div>
+<div class="pcd ai" style="border-top:3px solid var(--a5)"><div class="pic" style="background:#E8F5EE">📖</div><h4 class="ptt">文章阅读;</h4><p class="pdc">AI 分析文章结构、生成提要;</p></div>
+</div></section>
+<section class="sc ai"><h2 class="sh">用户点击翻译后发生了什么？;</h2><div class="stcs">
+<div class="sti"><div class="stn">1</div><div class="stb"><strong>内容脚本注入网页;</strong><p>浏览器向当前页面注入 JavaScript 代码，能“看到”并修改页面内容;</p></div></div>
+<div class="sti"><div class="stn">2</div><div class="stb"><strong>DOM 遍历提取文本;</strong><p>代码遍历网页的;<span class="tm" data-definition="DOM（文档对象模型）是浏览器把 HTML 解析后生成的树形结构，JavaScript 可以遍历和修改这棵树。">DOM</span>树，找出需要翻译的文本片段;</p></div></div>
+<div class="sti"><div class="stn">3</div><div class="stb"><strong>发送到后台服务;</strong><p>文本通过消息传递发到 background script，由它统一调用 AI API;</p></div></div>
+<div class="sti"><div class="stn">4</div><div class="stb"><strong>AI 翻译并返回;</strong><p>后台脚本把文本和提示词发给 AI 模型，收到翻译结果后回传;</p></div></div>
+<div class="sti"><div class="stn">5</div><div class="stb"><strong>翻译结果渲染到页面;</strong><p>内容脚本收到翻译后在原文旁插入译文——用户看到双语对照网页;</p></div></div>
+</div></section>
+<div class="cal cal-a ai"><div class="cic">💡</div><div class="cal-c"><strong class="cal-t">核心洞察;</strong><p>浏览器插件的本质是“住在你浏览器里的程序”。它不像普通网页只能显示内容，而是可以修改你看到的任何网页、拦截网络请求、在后台独立运行。;</p></div></div>
+<div class="qc" id="q1"><div class="qb" data-q="q1" data-c="b"><h3 class="qq">你打开 GitHub 仓库的 README 页面想翻译成中文。哪一步最可能因页面结构特殊而出问题？;</h3><div class="qopts">
+<button class="qo" data-v="a" onclick="selOpt(this)"><div class="qr"></div><span>注入代码被 CSP 拦截;</span></button>
+<button class="qo" data-v="b" onclick="selOpt(this)"><div class="qr"></div><span>DOM 遍历提取文本时遍历 iframe 或重复;</span></button>
+<button class="qo" data-v="c" onclick="selOpt(this)"><div class="qr"></div><span>消息传递可能丢失;</span></button>
+<button class="qo" data-v="d" onclick="selOpt(this)"><div class="qr"></div><span>AI 翻译质量不稳定;</span></button>
+</div><div class="qfb" id="q1-f"></div></div>
+<button class="qbtn qb1" onclick="checkQ('q1')">检查答案;</button><button class="qbtn qb2" onclick="resetQ('q1')">重试;</button>
+</div></div></section>
+
+<!-- MODULE 2 -->
+<section class="mod" id="m2" style="background:var(--cw)"><div class="mc">
+<header class="mh ai"><span class="mn">02</span><h1 class="mtt">六个角色，各司其职;</h1><p class="ms">浏览器插件的架构像一个剧组——每个入口点都是一个角色;</p></header>
+<div class="mb">
+<section class="sc ai"><h2 class="sh">项目结构全景;</h2>
+<div style="font-family:var(--fm);font-size:var(--tsm);background:var(--sf);padding:var(--s6);border-radius:var(--rm);box-shadow:var(--ss)">
+<div class="ffdr"><span class="fn">src/entrypoints/</span><span class="fdd">六个独立入口;</span><div class="ftc">
+<div class="ffdr"><span class="fn">background/</span><span class="fdd">后台大脑——协调所有翻译和 API 调用;</span></div>
+<div class="ffdr"><span class="fn">host.content/</span><span class="fdd">网页翻译——注入到用户正在浏览的页面;</span></div>
+<div class="ffdr"><span class="fn">selection.content/</span><span class="fdd">划词翻译——弹出气泡显示翻译;</span></div>
+<div class="ffdr"><span class="fn">subtitles.content/</span><span class="fdd">字幕翻译——YouTube 实时字幕;</span></div>
+<div class="ffdr"><span class="fn">popup/</span><span class="fdd">弹窗——点击插件图标弹出的小面板;</span></div>
+<div class="ffdr"><span class="fn">options/</span><span class="fdd">设置页——翻译偏好、API 配置;</span></div>
+</div></div>
+<div class="ffdr"><span class="fn">src/utils/</span><span class="fdd">共享工具函数;</span></div>
+<div class="ffdr"><span class="fn">src/components/</span><span class="fdd">React UI 组件库;</span></div>
+<div class="ffl"><span class="fn">wxt.config.ts</span><span class="fdd">插件配置;</span></div>
+</div></section>
+<section class="sc ai"><h2 class="sh">入口点代码解读;</h2>
+<div class="tb ai"><div class="tc"><span class="tll">CODE</span><pre><code><span class="ck">export default</span> <span class="cfn">defineBackground</span>({
+  <span class="cpr">type</span>: <span class="cst">"module"</span>,
+  <span class="ck">main</span>: () => {
+    browser.runtime.<span class="cfn">onInstalled</span>.<span class="cfn">addListener</span>(
+      <span class="ck">async</span> (details) => {
+        <span class="ck">await</span> <span class="cfn">ensureInitializedConfig</span>()
+        <span class="ck">if</span> (details.reason === <span class="cst">"install"</span>) {
+          <span class="ck">await</span> browser.tabs.<span class="cfn">create</span>({
+            url: <span class="cst">`${WEBSITE_URL}/guide/step-1`</span>
+          })
+        }
+      }
+    )
+  },
+})</code></pre></div>
+<div class="te"><span class="tll">PLAIN ENGLISH</span><div><p class="pl">用 WXT 框架定义一个后台入口点……;</p><p class="pl">声明类型为 ES Module……;</p><p class="pl">监听插件安装/更新事件……;</p><p class="pl">首次安装时确保配置已初始化……;</p><p class="pl">如果是新安装，打开引导教程页面……;</p></div></div></section>
+<div class="cal cal-i ai"><div class="cic">🔍</div><div class="cal-c"><strong class="cal-t">类比;</strong><p>入口点就像一部电影的不同场景：后台脚本是“导演”，内容脚本是“外景演员”，弹窗是“前台接待”。;</p></div></div>
+<div class="qc" id="q2"><div class="qb" data-q="q2" data-c="c"><h3 class="qq">你想添加“右键菜单翻译”功能。应该在哪个入口点实现？;</h3><div class="qopts">
+<button class="qo" data-v="a" onclick="selOpt(this)"><div class="qr"></div><span>popup/</span></button>
+<button class="qo" data-v="b" onclick="selOpt(this)"><div class="qr"></div><span>selection.content/</span></button>
+<button class="qo" data-v="c" onclick="selOpt(this)"><div class="qr"></div><span>background/（注册右键菜单）;</span></button>
+<button class="qo" data-v="d" onclick="selOpt(this)"><div class="qr"></div><span>options/</span></button>
+</div><div class="qfb" id="q2-f"></div></div>
+<button class="qbtn qb1" onclick="checkQ('q2')">检查答案;</button><button class="qbtn qb2" onclick="resetQ('q2')">重试;</button>
+</div></div></section>
+
+<!-- MODULE 3 -->
+<section class="mod" id="m3" style="background:var(--cb)"><div class="mc">
+<header class="mh ai"><span class="mn">03</span><h1 class="mtt">消息高速公路;</h1><p class="ms">内容脚本和后台脚本之间如何对话;</p></header>
+<div class="mb">
+<section class="sc ai"><h2 class="sh">两个隔离的世界;</h2>
+<p><span class="tm" data-definition="内容脚本是注入到网页中的代码，能访问页面 DOM，但不能直接访问插件后台。">内容脚本;</span>和<span class="tm" data-definition="后台脚本运行在浏览器后台，可调用所有浏览器 API，但不能直接操作网页 DOM。">后台脚本;</span>运行在完全不同的环境中，通过<span class="tm" data-definition="消息传递是两个独立脚本之间通信的方式，像对讲机对话。">消息传递;</span>沟通。;</p>
+</section>
+<section class="sc ai"><h2 class="sh">对话模拟：翻译请求的旅程;</h2>
+<div class="cw">
+<div class="cwh">💬 翻译请求对话模拟;</div>
+<div class="cms" id="chat-msgs">
+<div class="cmsg" data-sender="host"><div class="cav" style="background:var(--a2)">H</div><div class="cbb"><span class="csn" style="color:var(--a2)">内容脚本;</span><p>发现新段落："The quick brown fox..."  请翻译成中文。;</p></div></div>
+<div class="cmsg" data-sender="bg"><div class="cav" style="background:var(--a1)">B</div><div class="cbb"><span class="csn" style="color:var(--a1)">后台脚本;</span><p>收到！计算哈希值，检查缓存……没有命中，加入翻译队列。;</p></div></div>
+<div class="cmsg" data-sender="bg"><div class="cav" style="background:var(--a1)">B</div><div class="cbb"><span class="csn" style="color:var(--a1)">后台脚本;</span><p>调用 AI API 完成，发回翻译结果。;</p></div></div>
+<div class="cmsg" data-sender="host"><div class="cav" style="background:var(--a2)">H</div><div class="cbb"><span class="csn" style="color:var(--a2)">内容脚本;</span><p>收到翻译，在原文旁插入译文。用户看到双语对照！;</p></div></div>
+</div>
+<div class="cty" id="chat-typing"><div class="cav" id="typing-avatar">?</div><div><span class="tdy"></span><span class="tdy"></span><span class="tdy"></span></div></div>
+<div class="cctrl"><button onclick="playChatNext()">下一条;</button><button onclick="playChatAll()">全部播放;</button><button class="sc2" onclick="resetChat()">重置;</button><span class="cpr" id="chat-progress">0 / 4;</span></div>
+</div></section>
+<section class="sc ai"><h2 class="sh">消息协议定义;</h2>
+<div class="tb ai"><div class="tc"><span class="tll">CODE</span><pre><code><span class="ck">interface</span> ProtocolMap {
+  <span class="cpr">enqueueTranslateRequest</span>:
+    (data: {
+      text: <span class="cst">string</span>,
+      langConfig: Config[<span class="cst">"language"</span>],
+      providerConfig: ProviderConfig,
+      scheduleAt: <span class="cst">number</span>,
+      hash: <span class="cst">string</span>
+    }) => Promise&lt;<span class="cst">string</span>&gt;
+  <span class="cpr">backgroundGenerateText</span>:
+    (data: BackgroundGenerateTextPayload)
+      => Promise&lt;BackgroundGenerateTextResponse&gt;;
+}</code></pre></div>
+<div class="te"><span class="tll">PLAIN ENGLISH</span><div><p class="pl">定义消息类型映射——每种消息都有明确的输入输出类型……;</p><p class="pl">翻译请求携带文本、语言配置、服务商配置等参数……;</p><p class="pl">这种“契约式通信”让每个组件都清楚自己该发什么、能收什么。;</p></div></div></section>
+<div class="qc" id="q3"><div class="qb" data-q="q3" data-c="b"><h3 class="qq">如果 AI 翻译请求突然失败了，哪一层最可能需要重试逻辑？;</h3><div class="qopts">
+<button class="qo" data-v="a" onclick="selOpt(this)"><div class="qr"></div><span>内容脚本;</span></button>
+<button class="qo" data-v="b" onclick="selOpt(this)"><div class="qr"></div><span>后台请求队列;</span></button>
+<button class="qo" data-v="c" onclick="selOpt(this)"><div class="qr"></div><span>DOM 遍历;</span></button>
+<button class="qo" data-v="d" onclick="selOpt(this)"><div class="qr"></div><span>CSS 样式注入;</span></button>
+</div><div class="qfb" id="q3-f"></div></div>
+<button class="qbtn qb1" onclick="checkQ('q3')">检查答案;</button><button class="qbtn qb2" onclick="resetQ('q3')">重试;</button>
+</div></div></section>
+
+<!-- MODULE 4 -->
+<section class="mod" id="m4" style="background:var(--cw)"><div class="mc">
+<header class="mh ai"><span class="mn">04</span><h1 class="mtt">请求队列：翻译的“交通管制”;</h1><p class="ms">20 个段落同时翻译怎么办？阅读蛙用请求队列和批处理优雅地解决并发问题;</p></header>
+<div class="mb">
+<section class="sc ai"><h2 class="sh">问题：同时翻译 100 个段落;</h2>
+<p>一个长网页可能有几十上百个段落。如果同时发送 100 个翻译请求，AI 服务的限速会拒绝你，费用会暴涨。;</p>
+</section>
+<section class="sc ai"><h2 class="sh">解决方案：两层队列;</h2>
+<div class="fa">
+<div class="fas">
+<div class="far" id="f-a1"><div class="fari" style="background:var(--a2)">1</div><span>请求队列;</span></div>
+<div class="faw">→</div>
+<div class="far" id="f-a2"><div class="fari" style="background:var(--a1)">2</div><span>批处理队列;</span></div>
+<div class="faw">→</div>
+<div class="far" id="f-a3"><div class="fari" style="background:var(--a3)">3</div><span>AI 服务;</span></div>
+</div>
+<div class="fsl" id="f-label">点击“下一步”开始;</div>
+<div class="fctrl"><button onclick="flowNext()">下一步;</button><button class="sc2" onclick="flowReset()">重置;</button><span class="fpr" id="f-progress">0 / 3;</span></div>
+</div></section>
+<div class="tb ai"><div class="tc"><span class="tll">CODE</span><pre><code><span class="ck">export function</span> <span class="cfn">parseBatchResult</span>(result: <span class="cst">string</span>) {
+  <span class="ck">return</span> result.<span class="cfn">split</span>(BATCH_SEPARATOR)
+    .<span class="cfn">map</span>(t => t.<span class="cfn">trim</span>())
+}</code></pre></div>
+<div class="te"><span class="tll">PLAIN ENGLISH</span"><div><p class="pl">批量翻译结果会用分隔符连接多段译文……;</p><p class="pl">按分隔符切割结果字符串……;</p><p class="pl">去掉每段译文外围的空白……;</p></div></div></section>
+<div class="cal cal-a ai"><div class="cic">💡</div><div class="cal-c"><strong class="cal-t">核心洞察;</strong><p>队列 + 批处理是后端开发中最常见的模式之一。任何需要“控制请求速率”的场景都用类似思路。;</p></div></div>
+<div class="qc" id="q4"><div class="qb" data-q="q4" data-c="b"><h3 class="qq">你发现翻译速度太慢。以下哪个改动最可能有效？;</h3><div class="qopts">
+<button class="qo" data-v="a" onclick="selOpt(this)"><div class="qr"></div><span>减少每次批处理的段落数量;</span></button>
+<button class="qo" data-v="b" onclick="selOpt(this)"><div class="qr"></div><span>增加请求队列的并发数;</span></button>
+<button class="qo" data-v="c" onclick="selOpt(this)"><div class="qr"></div><span>更换更大的 AI 模型;</span></button>
+<button class="qo" data-v="d" onclick="selOpt(this)"><div class="qr"></div><span>删除缓存;</span></button>
+</div><div class="qfb" id="q4-f"></div></div>
+<button class="qbtn qb1" onclick="checkQ('q4')">检查答案;</button><button class="qbtn qb2" onclick="resetQ('q4')">重试;</button>
+</div></div></section>
+
+<!-- MODULE 5 -->
+<section class="mod" id="m5" style="background:var(--cb)"><div class="mc">
+<header class="mh ai"><span class="mn">05</span><h1 class="mtt">翻译引擎：从文本到译文的旅程;</h1><p class="ms">揭开 AI 翻译的核心流程——提示词工程、多服务商统一接口;</p></header>
+<div class="mb">
+<section class="sc ai"><h2 class="sh">AI SDK：一套代码，20+ 服务商;</h2>
+<p>阅读蛙用 Vercel AI SDK 统一了 20+ AI 服务商的接口。无论用户选 OpenAI 还是 DeepSeek，翻译逻辑只写一次。;</p>
+<div class="blist">
+<div class="bitem"><code class="bcode">@ai-sdk/openai</code><span class="bdesc">OpenAI GPT 系列;</span></div>
+<div class="bitem"><code class="bcode">@ai-sdk/anthropic</code><span class="bdesc">Anthropic Claude 系列;</span></div>
+<div class="bitem"><code class="bcode">@ai-sdk/google</code><span class="bdesc">Google Gemini 系列;</span></div>
+<div class="bitem"><code class="bcode">@ai-sdk/deepseek</code><span class="bdesc">DeepSeek 系列;</span></div>
+<div class="bitem"><code class="bcode">@ai-sdk/openai-compatible</code><span class="bdesc">任意 OpenAI 兼容服务商;</span></div>
+</div></section>
+<section class="sc ai"><h2 class="sh">翻译执行核心;</h2>
+<div class="tb ai"><div class="tc"><span class="tll">CODE</span><pre><code><span class="ck">export async function</span> <span class="cfn">runGenerateTextInBackground</span>(
+  payload: BackgroundGenerateTextPayload,
+): Promise&lt;BackgroundGenerateTextResponse&gt; {
+  <span class="ck">const</span> { providerId, ...params } = payload
+  <span class="ck">const</span> model = <span class="ck">await</span> <span class="cfn">getModelById</span>(providerId)
+  <span class="ck">const</span> { text } = <span class="ck">await</span> <span class="cfn">generateText</span>({
+    ...params, model,
+  })
+  <span class="ck">return</span> { text }
+}</code></pre></div>
+<div class="te"><span class="tll">PLAIN ENGLISH</span><div><p class="pl">接收翻译请求和服务商 ID……;</p><p class="pl">根据 ID 获取对应的 AI 模型……;</p><p class="pl">调用 AI SDK 的统一 generateText 接口……;</p><p class="pl">返回翻译结果。;</p></div></div></section>
+<div class="cal cal-a ai"><div class="cic">💡</div><div class="cal-c"><strong class="cal-t">核心洞察;</strong><p>阅读蛙用 AI SDK 统一了 20+ AI 服务商的接口。这种“适配器模式”是软件工程中最实用的设计模式之一。;</p></div></div>
+<div class="qc" id="q5"><div class="qb" data-q="q5" data-c="a"><h3 class="qq">你想添加一个新的 AI 服务商支持。需要修改哪些文件？;</h3><div class="qopts">
+<button class="qo" data-v="a" onclick="selOpt(this)"><div class="qr"></div><span>只改 AI SDK 配置;</span></button>
+<button class="qo" data-v="b" onclick="selOpt(this)"><div class="qr"></div><span>修改所有翻译相关的组件;</span></button>
+<button class="qo" data-v="c" onclick="selOpt(this)"><div class="qr"></div><span>重写整个翻译引擎;</span></button>
+<button class="qo" data-v="d" onclick="selOpt(this)"><div class="qr"></div><span>修改后台脚本的消息处理;</span></button>
+</div><div class="qfb" id="q5-f"></div></div>
+<button class="qbtn qb1" onclick="checkQ('q5')">检查答案;</button><button class="qbtn qb2" onclick="resetQ('q5')">重试;</button>
+</div></div></section>
+
+</body>
+<script>
+(function(){
+// ===== Scroll & Navigation =====
+var pb = document.getElementById('pb');
+var dots = document.querySelectorAll('.ndot');
+var mods = [];
+dots.forEach(function(d){ mods.push(document.getElementById(d.dataset.target)); });
+window.addEventListener('scroll',function(){ requestAnimationFrame(function(){
+  var s=window.scrollY,h=document.documentElement.scrollHeight-window.innerHeight;
+  if(h>0) pb.style.width=(s/h*100)+'%';
+  var active=-1;
+  mods.forEach(function(m,i){ if(m&&m.getBoundingClientRect().top<200) active=i; });
+  dots.forEach(function(d,i){ d.classList.toggle('active',i===active); d.classList.toggle('visited',i<active); });
+});},{passive:true});
+dots.forEach(function(d){ d.addEventListener('click',function(){ var t=document.getElementById(d.dataset.target); if(t) t.scrollIntoView({behavior:'smooth'}); }); });
+document.addEventListener('keydown',function(e){ if(['INPUT','TEXTAREA'].includes(e.target.tagName))return; var active=-1;
+  mods.forEach(function(m,i){ if(m&&m.getBoundingClientRect().top<200) active=i; });
+  if(e.key==='ArrowDown'&&active<mods.length-1){mods[active+1].scrollIntoView({behavior:'smooth'});e.preventDefault();}
+  if(e.key==='ArrowUp'&&active>0){mods[active-1].scrollIntoView({behavior:'smooth'});e.preventDefault();}
+});
+
+// ===== Reveal Animation =====
+var obs=new IntersectionObserver(function(entries){
+  entries.forEach(function(e){ if(e.isIntersecting){e.target.classList.add('v');obs.unobserve(e.target);} });
+},{rootMargin:'0px 0px -10% 0px',threshold:0.1});
+document.querySelectorAll('.ai').forEach(function(el){ obs.observe(el); });
+document.querySelectorAll('.stg').forEach(function(p){ Array.from(p.children).forEach(function(c,i){ c.style.setProperty('--si',i); }); });
+
+// ===== Quiz =====
+var explanations={
+  q1:{ b:{ok:'正确！GitHub README 包含大量 iframe（代码嵌入框），这是 DOM 遍历最常见的挑战。;',no:'不太对——CSP 确实可能导致问题，但最常见的 DOM 问题是 iframe 和动态内容遍历。;'} },
+  q2:{ c:{ok:'正确！右键菜单需要在后台注册，因为它是浏览器级别的 API。;',no:'popup 和 options 是 UI 层面的，右键菜单是后台功能。;'} },
+  q3:{ b:{ok:'正确！后台脚本的请求队列负责管理 AI 调用，包括重试、限速和缓存。;',no:'内容脚本只负责发消息和渲染，AI 调用的可靠性由后台统一管理。;'} },
+  q4:{ b:{ok:'正确！增加并发数可以让更多请求同时执行。但要注意 AI 服务的限速限制。;',no:'速度慢通常是因为请求排队，调整队列参数比换模型更直接。;'} },
+  q5:{ a:{ok:'正确！AI SDK 已封装了所有服务商的差异。添加新服务商只需安装对应的 SDK 包并配置。;',no:'适配器模式的好处就是统一接口。添加新服务商不需要改动翻译逻辑。;'} }
+};
+window.selOpt=function(btn){var b=btn.closest('.qb');b.querySelectorAll('.qo').forEach(function(o){o.classList.remove('sel');});btn.classList.add('sel');};
+window.checkQ=function(id){var c=document.getElementById(id);var qs=c.querySelectorAll('.qb');var ok=0;
+qs.forEach(function(q){var sel=q.querySelector('.qo.sel');var fb=q.querySelector('.qfb');var cr=q.dataset.c;
+  if(!sel){fb.textContent='请先选择一个答案!';fb.className='qfb sh';return;}
+  if(sel.dataset.v===cr){ok++;sel.classList.add('cok');fb.innerHTML='<strong>正确！</strong> '+(explanations[id]&&explanations[id][cr]?explanations[id][cr].ok:'');fb.className='qfb sh fok';
+  }else{sel.classList.add('cno');var cor=q.querySelector('[data-v="'+cr+'"]');if(cor)cor.classList.add('cok');fb.innerHTML='<strong>不太对。</strong> '+(explanations[id]&&explanations[id][cr]?explanations[id][cr].no:'');fb.className='qfb sh fno';}
+  q.querySelectorAll('.qo').forEach(function(o){o.disabled=true;});};
+window.resetQ=function(id){var c=document.getElementById(id);c.querySelectorAll('.qo').forEach(function(o){o.classList.remove('sel','cok','cno');o.disabled=false;});
+c.querySelectorAll('.qfb').forEach(function(f){f.className='qfb';f.textContent='';});};
+
+// ===== Chat Animation =====
+var chatIdx=0;
+var chatMsgs=document.querySelectorAll('#chat-msgs .cmsg');
+var actors={host:{initials:'H',color:'var(--a2)'},bg:{initials:'B',color:'var(--a1)'}};
+window.playChatNext=function(){if(chatIdx>=chatMsgs.length)return;var msg=chatMsgs[chatIdx];var sender=msg.dataset.sender;
+  var typing=document.getElementById('chat-typing');var avatar=document.getElementById('typing-avatar');
+  avatar.textContent=actors[sender].initials;avatar.style.background=actors[sender].color;typing.style.display='flex';
+  setTimeout(function(){typing.style.display='none';msg.style.display='flex';chatIdx++;
+  document.getElementById('chat-progress').textContent=chatIdx+' / '+chatMsgs.length;
+  },800);};
+window.playChatAll=function(){var iv=setInterval(function(){if(chatIdx>=chatMsgs.length){clearInterval(iv);return;}playChatNext();},1200);};
+window.resetChat=function(){chatIdx=0;chatMsgs.forEach(function(m){m.style.display='none';});
+  document.getElementById('chat-progress').textContent='0 / '+chatMsgs.length;};
+
+// ===== Data Flow Animation =====
+var flowIdx=0;
+var flowSteps=[
+  {a:'f-a1',l:'内容脚本发现新段落'},
+  {a:'f-a2',l:'加入请求队列，控制发送速率'},
+  {a:'f-a3',l:'AI 服务处理翻译，返回结果'}
+];
+window.flowNext=function(){if(flowIdx>=flowSteps.length)return;
+  document.querySelectorAll('.far').forEach(function(a){a.classList.remove('act');});
+  document.getElementById(flowSteps[flowIdx].a).classList.add('act');
+  document.getElementById('f-label').textContent=flowSteps[flowIdx].l;flowIdx++;
+  document.getElementById('f-progress').textContent=flowIdx+' / '+flowSteps.length;};
+window.flowReset=function(){flowIdx=0;document.querySelectorAll('.far').forEach(function(a){a.classList.remove('act');});
+  document.getElementById('f-label').textContent='点击“下一步”开始;';document.getElementById('f-progress').textContent='0 / 3';};
+
+// ===== Glossary Tooltips =====
+var activeTip=null;
+document.querySelectorAll('.tm').forEach(function(term){
+  var tip=document.createElement('span');tip.className='ttp';tip.textContent=term.dataset.definition;
+  term.addEventListener('mouseenter',function(){if(activeTip&&activeTip!==tip){activeTip.classList.remove('v');activeTip.remove();}
+    var r=term.getBoundingClientRect();tip.style.left=Math.max(8,Math.min(r.left+r.width/2-160,window.innerWidth-340))+'px';
+    document.body.appendChild(tip);var th=tip.offsetHeight;
+    if(r.top-th-8<0){tip.style.top=(r.bottom+8)+'px';tip.classList.add('flip');}
+    else{tip.style.top=(r.top-th-8)+'px';tip.classList.remove('flip');}
+    requestAnimationFrame(function(){tip.classList.add('v');});activeTip=tip;
+  });
+  term.addEventListener('mouseleave',function(){tip.classList.remove('v');setTimeout(function(){if(!tip.classList.contains('v'))tip.remove();},150);activeTip=null;});
+  term.addEventListener('click',function(e){e.stopPropagation();if(activeTip&&activeTip!==tip){activeTip.classList.remove('v');activeTip.remove();}
+    if(tip.classList.contains('v')){tip.classList.remove('v');tip.remove();activeTip=null;}
+    else{var r=term.getBoundingClientRect();tip.style.left=Math.max(8,Math.min(r.left+r.width/2-160,window.innerWidth-340))+'px';
+      document.body.appendChild(tip);var th=tip.offsetHeight;
+      if(r.top-th-8<0){tip.style.top=(r.bottom+8)+'px';tip.classList.add('flip');}
+      else{tip.style.top=(r.top-th-8)+'px';tip.classList.remove('flip');}
+      requestAnimationFrame(function(){tip.classList.add('v');});activeTip=tip;}
+  });
+});
+document.addEventListener('click',function(){if(activeTip){activeTip.classList.remove('v');activeTip.remove();activeTip=null;}});
+})();
+</script>
+</html>

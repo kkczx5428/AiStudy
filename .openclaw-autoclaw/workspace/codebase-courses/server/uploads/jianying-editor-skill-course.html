@@ -1,0 +1,257 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>馃幀 鍓槧 Editor Skill 鈥?AI 鍏ㄨ嚜鍔ㄥ壀杈戜氦浜掑紡璇剧▼</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400;1,9..40,500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--cb:#FAF7F2;--cw:#F5F0E8;--cc:#1E1E2E;--ct:#2C2A28;--cs:#6B6560;--cm:#9E9790;--brd:#E5DFD6;--brl:#EEEBE5;--sf:#FFF;--sw:#FDF9F3;--ac:#E85D3A;--ach:#D14E2E;--acl:#FDEEE9;--acm:#F0956E;--ok:#2D8B55;--okl:#E8F5EE;--err:#C93B3B;--erl:#FDE8E8;--info:#2A7B9B;--infol:#E4F2F7;--a1:#E85D3A;--a2:#2A7B9B;--a3:#7B6DAA;--a4:#D4A843;--a5:#2D8B55;--fd:'Bricolage Grotesque',Georgia,serif;--fb:'DM Sans',-apple-system,sans-serif;--fm:'JetBrains Mono','Fira Code',Consolas,monospace;--txs:.75rem;--tsm:.875rem;--tb:1rem;--tlg:1.125rem;--txl:1.25rem;--t2:1.5rem;--t3:1.875rem;--t4:2.25rem;--t5:3rem;--t6:3.75rem;--lt:1.15;--ln:1.6;--s1:.25rem;--s2:.5rem;--s3:.75rem;--s4:1rem;--s5:1.25rem;--s6:1.5rem;--s8:2rem;--s12:3rem;--s16:4rem;--mw:800px;--mww:1000px;--nh:50px;--rs:8px;--rm:12px;--rl:16px;--rf:9999px;--eo:cubic-bezier(.16,1,.3,1);--df:150ms;--dn:300ms;--ds:500ms;--sd:120ms}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}html{scroll-snap-type:y proximity;scroll-behavior:smooth}body{font-family:var(--fb);background:var(--cb);color:var(--ct);line-height:var(--ln);overflow-x:hidden}h1,h2,h3,h4{font-family:var(--fd);line-height:var(--lt)}pre,code{white-space:pre-wrap;word-break:break-word;overflow-x:hidden}::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--brd);border-radius:var(--rf)}
+.nav{position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(250,247,242,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--brl);height:var(--nh)}.pb{position:absolute;bottom:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--ac),var(--acm));transition:width .1s linear}.ni{max-width:var(--mww);margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:100%;padding:0 var(--s6)}.nt{font-family:var(--fd);font-weight:700;font-size:var(--tsm);color:var(--ac)}.nd{display:flex;gap:var(--s2)}.ndot{width:10px;height:10px;border-radius:50%;border:2px solid var(--cm);background:0 0;cursor:pointer;transition:all var(--dn)}.ndot:hover{border-color:var(--acm)}.ndot.active{border-color:var(--ac);background:var(--ac);box-shadow:0 0 0 3px var(--acl)}.ndot.visited{background:var(--ac);border-color:var(--ac)}
+.mod{min-height:100dvh;min-height:100vh;scroll-snap-align:start;padding:var(--s16) var(--s6);padding-top:calc(var(--nh) + var(--s12))}.mc{max-width:var(--mw);margin:0 auto}.mh{margin-bottom:var(--s12)}.mn{font-family:var(--fd);font-weight:800;font-size:var(--t6);color:var(--ac);opacity:.15;display:block;line-height:1}.mt{font-family:var(--fd);font-weight:700;font-size:var(--t4);color:var(--ct);margin-top:var(--s2)}.ms{font-size:var(--tlg);color:var(--cs);margin-top:var(--s3)}.sc{margin-bottom:var(--s12)}.sh{font-family:var(--fd);font-weight:600;font-size:var(--t2);margin-bottom:var(--s6)}
+.ai{opacity:0;transform:translateY(20px);transition:opacity var(--ds) var(--eo),transform var(--ds) var(--eo)}.ai.visible{opacity:1;transform:translateY(0)}
+.tb{display:grid;grid-template-columns:1fr 1fr;gap:0;border-radius:var(--rm);overflow:hidden;box-shadow:0 4px 12px rgba(44,42,40,.08);margin:var(--s8) 0}.tc{background:var(--cc);color:#CDD6F4;padding:var(--s6);font-family:var(--fm);font-size:var(--tsm);line-height:1.7;position:relative}.tc pre,.tc code{white-space:pre-wrap;word-break:break-word;overflow-x:hidden}.te{background:var(--sw);padding:var(--s6);font-size:var(--tsm);line-height:1.7;border-left:3px solid var(--ac)}.tl-label{position:absolute;top:var(--s2);right:var(--s3);font-size:var(--txs);text-transform:uppercase;letter-spacing:.1em;opacity:.5;font-family:var(--fm)}.te .tl-label{color:var(--cm);position:relative;top:auto;right:auto;display:block;margin-bottom:var(--s3);text-align:right}.tl{margin-bottom:var(--s1)}
+.ck{color:#CBA6F7}.cs{color:#A6E3A1}.cf{color:#89B4FA}.cc{color:#6C7086;font-style:italic}.cn{color:#FAB387}.cp{color:#F9E2AF}.co{color:#94E2D5}.ct{color:#F38BA8}
+@media(max-width:768px){.tb{grid-template-columns:1fr}.te{border-left:none;border-top:3px solid var(--ac)}}
+.qc{margin:var(--s8) 0}.qb{margin-bottom:var(--s6);padding:var(--s6);background:var(--sf);border-radius:var(--rm);box-shadow:0 1px 2px rgba(44,42,40,.05)}.qq{font-family:var(--fd);font-weight:600;font-size:var(--tlg);margin-bottom:var(--s4)}.qo{display:flex;align-items:center;gap:var(--s3);padding:var(--s3) var(--s4);border:2px solid var(--brd);border-radius:var(--rs);background:var(--sf);cursor:pointer;width:100%;transition:border-color var(--df),background var(--df);font-family:var(--fb);font-size:var(--tb);text-align:left;color:var(--ct)}.qo:hover{border-color:var(--acm)}.qo.sel{border-color:var(--ac);background:var(--acl)}.qo.ok{border-color:var(--ok);background:var(--okl)}.qo.no{border-color:var(--err);background:var(--erl)}.qr{width:18px;height:18px;border-radius:50%;border:2px solid var(--brd);transition:all var(--df);flex-shrink:0}.qo.sel .qr{border-color:var(--ac);background:var(--ac);box-shadow:inset 0 0 0 3px white}.qfb{max-height:0;overflow:hidden;opacity:0;transition:max-height var(--dn),opacity var(--dn);font-size:var(--tsm);border-radius:var(--rs)}.qfb.show{max-height:200px;opacity:1;padding:var(--s3);margin-top:var(--s2)}.qfb.fok{background:var(--okl);color:var(--ok)}.qfb.fno{background:var(--erl);color:var(--err)}.qfb.fw{background:#FFF8E1;color:#F57F17}
+.cw{max-width:var(--mw);background:var(--sf);border-radius:var(--rm);box-shadow:0 4px 12px rgba(44,42,40,.08);overflow:hidden;margin:var(--s8) 0}.cms{padding:var(--s6);min-height:300px;display:flex;flex-direction:column;gap:var(--s4)}.cmsg{display:flex;gap:var(--s3);align-items:flex-start;animation:fsu .3s var(--eo)}.cav{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:var(--tsm);flex-shrink:0}.cbu{background:var(--cw);padding:var(--s3) var(--s4);border-radius:0 var(--rm) var(--rm) var(--rm);max-width:80%}.csn{font-weight:600;font-size:var(--txs);display:block;margin-bottom:4px}.cbu p{font-size:var(--tsm);line-height:1.5}.cty{display:flex;gap:var(--s3);align-items:center;padding:var(--s3) var(--s6)}.ctd{display:flex;gap:4px}.td{width:8px;height:8px;border-radius:50%;background:var(--cm);animation:tb 1.4s infinite}.td:nth-child(2){animation-delay:.2s}.td:nth-child(3){animation-delay:.4s}@keyframes tb{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}.ccs{display:flex;align-items:center;gap:var(--s3);padding:var(--s4) var(--s6);border-top:1px solid var(--brl);background:var(--cw)}.ccs button{padding:var(--s2) var(--s4);border:none;border-radius:var(--rs);font-family:var(--fd);font-weight:600;font-size:var(--txs);cursor:pointer}.ccs button:first-child{background:var(--ac);color:#fff}.ccs button:nth-child(2),.ccs button:nth-child(3){background:var(--brl);color:var(--cs)}.cp{font-size:var(--txs);color:var(--cm);margin-left:auto}
+.fa{background:var(--sf);border-radius:var(--rm);padding:var(--s8);box-shadow:0 4px 12px rgba(44,42,40,.08);margin:var(--s8) 0}.fas{display:flex;justify-content:space-around;align-items:center;margin-bottom:var(--s8)}.far{display:flex;flex-direction:column;align-items:center;gap:var(--s2);transition:all var(--dn) var(--eo)}.fai{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:var(--tlg);border:3px solid transparent}.far span{font-size:var(--tsm);font-weight:600}.far.act .fai{box-shadow:0 0 0 3px var(--ac),0 0 20px rgba(232,93,58,.3);transform:scale(1.1)}.farrow{font-size:var(--t2);color:var(--cm)}.flb{text-align:center;font-size:var(--tsm);color:var(--cs);min-height:2.5em;padding:var(--s3);background:var(--acl);border-radius:var(--rs);margin-bottom:var(--s4)}.fcs{display:flex;align-items:center;gap:var(--s3);justify-content:center}.fcs button{padding:var(--s2) var(--s4);border:none;border-radius:var(--rs);font-family:var(--fd);font-weight:600;font-size:var(--txs);cursor:pointer}.fcs button:first-child{background:var(--ac);color:#fff}.fcs button:nth-child(2){background:var(--brl);color:var(--cs)}.fp{font-size:var(--txs);color:var(--cm)}
+.cal{padding:var(--s4) var(--s6);border-radius:var(--rs);margin:var(--s6) 0;font-size:var(--tsm);line-height:var(--ln)}.cal-tip{background:var(--acl);border-left:4px solid var(--ac);color:var(--ach)}.cal-warn{background:#FFF8E1;border-left:4px solid #F57F17;color:#E65100}.cal-info{background:var(--infol);border-left:4px solid var(--info);color:#1A5276}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:var(--s4);margin:var(--s6) 0}.pcc{padding:var(--s5);background:var(--sf);border-radius:var(--rm);border:1px solid var(--brl);transition:all var(--dn)}.pcc:hover{box-shadow:0 4px 12px rgba(44,42,40,.08);transform:translateY(-2px)}.pcc h4{font-family:var(--fd);font-weight:600;margin-bottom:var(--s2)}.pcc p{font-size:var(--tsm);color:var(--cs)}
+.hero{min-height:100dvh;display:flex;align-items:center;justify-content:center;text-align:center;padding:var(--s16) var(--s6);background:var(--cb)}.hcon{max-width:var(--mw)}.hbadge{display:inline-block;padding:var(--s1) var(--s3);background:var(--acl);color:var(--ac);font-size:var(--txs);font-weight:600;border-radius:var(--rf);margin-bottom:var(--s6);text-transform:uppercase;letter-spacing:.05em}.hero h1{font-family:var(--fd);font-weight:800;font-size:var(--t5);line-height:var(--lt);margin-bottom:var(--s6)}.hero h1 em{color:var(--ac);font-style:normal}.hero p{font-size:var(--tlg);color:var(--cs);max-width:600px;margin:0 auto var(--s8);line-height:1.8}.hstats{display:flex;justify-content:center;gap:var(--s10);margin-top:var(--s8)}.hst{text-align:center}.hst .n{font-family:var(--fd);font-weight:800;font-size:var(--t3);color:var(--ac)}.hst .l{font-size:var(--txs);color:var(--cm);margin-top:var(--s1)}
+.footer{padding:var(--s12) var(--s6);text-align:center;border-top:1px solid var(--brl)}.footer p{font-size:var(--tsm);color:var(--cm)}
+@keyframes fsu{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:768px){:root{--t4:1.875rem;--t5:2.25rem;--t6:3rem}.tb{grid-template-columns:1fr}.pc{grid-template-columns:1fr}.fas{flex-direction:column;gap:var(--s3)}.farrow{transform:rotate(90deg)}.hero h1{font-size:var(--t4)}.hstats{flex-direction:column;gap:var(--s4)}}
+@media(max-width:480px){:root{--t4:1.5rem;--t5:1.875rem;--t6:2.25rem}.mod{padding:var(--s8) var(--s4)}}
+</style>
+</head>
+<body>
+<nav class="nav"><div class="pb" id="pb"></div><div class="ni"><span class="nt">馃幀 鍓槧 Skill</span><div class="nd"><button class="ndot" data-target="hero" aria-label="Home"></button><button class="ndot" data-target="m1" aria-label="M1"></button><button class="ndot" data-target="m2" aria-label="M2"></button><button class="ndot" data-target="m3" aria-label="M3"></button><button class="ndot" data-target="m4" aria-label="M4"></button><button class="ndot" data-target="m5" aria-label="M5"></button><button class="ndot" data-target="m6" aria-label="M6"></button></div></div></nav>
+
+<section class="hero mod" id="hero"><div class="hcon">
+<span class="hbadge ai">Open Source Course</span>
+<h1 class="ai">鐢?AI 鑷姩<br><em>鍓緫瑙嗛</em></h1>
+<p class="ai">鍓槧 Editor Skill 璁╀綘鐢ㄨ嚜鐒惰瑷€鎺у埗鍓槧涓撲笟鐗堚€斺€斿啓鏂囨銆侀厤闊炽€佸姞瀛楀箷銆侀€夐煶涔愩€佷笂鐗规晥鍒版渶缁堝鍑猴紝鍏ㄨ嚜鍔ㄥ畬鎴愩€?/p>
+<div class="hstats ai"><div class="hst"><div class="n">6</div><div class="l">璇剧▼妯″潡</div></div><div class="hst"><div class="n">10+</div><div class="l">鏍稿績鍔熻兘</div></div><div class="hst"><div class="n">4</div><div class="l">AI 缂栬緫鍣ㄦ敮鎸?/div></div></div>
+</div></section>
+
+<section class="mod" id="m1" style="background:var(--cw)"><div class="mc">
+<header class="mh ai"><span class="mn">01</span><h1 class="mt">鍒濊瘑鍓槧 Skill</h1><p class="ms">瀹冩槸浠€涔堛€佽兘鍋氫粈涔堛€佷笉鑳藉仛浠€涔?/p></header>
+<section class="sc ai">
+<h2 class="sh">鏍稿績姒傚康锛欰I 褰撲綘鐨勫壀杈戝姪鎵?/h2>
+<div class="cal cal-info"><strong>馃挕 鏍稿績鐞嗗康锛?/strong>鍓槧 Skill 涓嶆槸鍓槧鐨勬浛浠ｅ搧锛岃€屾槸涓€涓?鑷姩甯綘鎶婃椂闂磋酱鎼ソ"鐨?AI 鍔╂墜銆傛渶缁堟覆鏌撳拰棰勮杩樻槸闈犲壀鏄犳湰韬€?/div>
+<div class="pc">
+<div class="pcc"><h4>鉁?鑳藉仛浠€涔?/h4><p>绱犳潗瀵煎叆鏃堕棿杞淬€丄I 閰嶉煶銆佽嚜鍔ㄥ瓧骞曘€侀厤涔愩€佺壒鏁?杞満/婊ら暅銆佺綉椤靛姩鏁堣浆瑙嗛銆佸綍灞?鏅鸿兘鍙樼劍銆佸奖瑙嗚В璇淬€佽嚜鍔ㄥ鍑?MP4</p></div>
+<div class="pcc"><h4>鉂?涓嶈兘鍋氫粈涔?/h4><p>鏇夸唬鍓槧鐨勫疄鏃?GPU 鐗规晥锛堟櫤鑳芥姞鍥俱€佺編棰滐級銆佹搷浣滃叏閮?UI 鎸夐挳锛堜竴閿垚鐗囩瓑锛夈€佹敮鎸佹墜鏈虹鍓槧銆佽嚜鍔ㄥ鍑轰粎鏀寔 5.9 鍙婁互涓嬬増鏈?/p></div>
+</div>
+</section>
+<section class="sc ai">
+<h2 class="sh">瀵硅瘽婕旂ず锛氱敤鑷劧璇█鍓緫</h2>
+<div class="cw">
+<div class="cms" id="chat-msgs">
+<div class="cmsg" data-msg="0" data-sender="user" style="display:none"><div class="cav" style="background:var(--a2)">浣?/div><div class="cbu"><span class="csn" style="color:var(--a2)">浣?/span><p>甯垜鎶?D:\\鏃呰绱犳潗 杩欎釜鏂囦欢澶归噷鐨勮棰戝拰鐓х墖鍓垚涓€涓?Vlog锛岄厤涓交蹇殑闊充箰锛屽姞涓婃爣棰?鍛ㄦ湯闇茶惀璁?</p></div></div>
+<div class="cmsg" data-msg="1" data-sender="ai" style="display:none"><div class="cav" style="background:var(--a1)">AI</div><div class="cbu"><span class="csn" style="color:var(--a1)">鍓槧 Skill</span><p>濂界殑锛佹垜鏉ュ府浣狅細1锔忊儯 鎵弿绱犳潗鏂囦欢澶癸紝瀵煎叆瑙嗛鍜屽浘鐗囧埌鏃堕棿杞?2锔忊儯 鎸夋椂闂撮『搴忚嚜鍔ㄦ帓鍒?3锔忊儯 娣诲姞鏍囬"鍛ㄦ湯闇茶惀璁?鐨勭墖澶存枃瀛?4锔忊儯 浠庨煶涔愬簱閫変竴棣栬交蹇?BGM銆傚紑濮嬫墽琛岋紵</p></div></div>
+<div class="cmsg" data-msg="2" data-sender="user" style="display:none"><div class="cav" style="background:var(--a2)">浣?/div><div class="cbu"><span class="csn" style="color:var(--a2)">浣?/span><p>寮€濮嬪惂锛?/p></div></div>
+<div class="cmsg" data-msg="3" data-sender="ai" style="display:none"><div class="cav" style="background:var(--a1)">AI</div><div class="cbu"><span class="csn" style="color:var(--a1)">鍓槧 Skill</span><p>鉁?宸插畬鎴愶紒绱犳潗宸插鍏ュ壀鏄犺崏绋匡紝鍏?12 娈佃棰?+ 8 寮犵収鐗囥€侭GM 閫夌敤"闃冲厜鏃呴€?銆傝鎵撳紑鍓槧鏌ョ湅鑽夌"鍛ㄦ湯闇茶惀璁?銆?/p></div></div>
+</div>
+<div class="cty" id="chat-typing" style="display:none"><div class="cav" id="typing-avatar">?</div><div class="ctd"><span class="td"></span><span class="td"></span><span class="td"></span></div></div>
+<div class="ccs"><button onclick="playChatNext()">涓嬩竴鏉?/button><button onclick="playChatAll()">鍏ㄩ儴鎾斁</button><button onclick="resetChat()">閲嶇疆</button><span class="cp" id="chat-progress">0 / 4</span></div>
+</div>
+</section>
+<section class="sc ai" id="q1"><h2 class="sh">灏忔祴楠?/h2>
+<div class="qc">
+<div class="qb" data-c="b"><h3 class="qq">鍓槧 Skill 鏈€缁堢殑瑙嗛娓叉煋闈犱粈涔堝畬鎴愶紵</h3><div class="qo-list" style="display:flex;flex-direction:column;gap:var(--s2)">
+<button class="qo" data-v="a" onclick="selOpt(this)"><div class="qr"></div><span>鍓槧 Skill 鑷甫鐨勬覆鏌撳紩鎿?/span></button>
+<button class="qo" data-v="b" onclick="selOpt(this)"><div class="qr"></div><span>鍓槧涓撲笟鐗堟湰韬?/span></button>
+<button class="qo" data-v="c" onclick="selOpt(this)"><div class="qr"></div><span>FFmpeg 鍛戒护琛屽伐鍏?/span></button>
+</div><div class="qfb"></div></div>
+<button class="qcb" style="padding:var(--s3) var(--s6);border:none;border-radius:var(--rs);font-family:var(--fd);font-weight:600;font-size:var(--tsm);cursor:pointer;background:var(--ac);color:#fff;margin-right:var(--s2)" onclick="checkQ('q1')">妫€鏌ョ瓟妗?/button>
+<button class="qrb" style="padding:var(--s3) var(--s6);border:none;border-radius:var(--rs);font-family:var(--fd);font-weight:600;font-size:var(--tsm);cursor:pointer;background:var(--brl);color:var(--cs)" onclick="resetQ('q1')">閲嶈瘯</button>
+</div>
+</section>
+</div></section>
+
+<section class="mod" id="m2" style="background:var(--cb)"><div class="mc">
+<header class="mh ai"><span class="mn">02</span><h1 class="mt">瀹夎涓庨厤缃?/h1><p class="ms">涓€閿畨瑁呫€佸壀鏄犵増鏈噯澶囥€丳ython 渚濊禆</p></header>
+<section class="sc ai">
+<h2 class="sh">涓€閿畨瑁?/h2>
+<div class="tb"><div class="tc"><span class="tl-label">CODE</span><pre><code><span class="cc"># Windows 涓€閿畨瑁?/span>
+<span class="ck">irm</span> is.gd/rpb65M <span class="co">|</span> <span class="cf">iex</span>
+
+<span class="cc"># 鎴栨墜鍔?Git Clone锛圕ursor / VSCode锛?/span>
+<span class="ck">git</span> clone https://github.com/luoluoluo22/jianying-editor-skill.git \\
+  skills/jianying-editor</code></pre></div>
+<div class="te"><span class="tl-label">PLAIN ENGLISH</span><div class="tl"><p class="tl">Windows 鐢ㄦ埛鍙渶涓€琛?PowerShell 鍛戒护灏辫兘瀹屾垚瀹夎</p><p class="tl">鎵嬪姩瀹夎鐢?git clone 涓嬭浇鍒?skills 鐩綍</p><p class="tl">鏀寔 Antigravity / Trae / Claude Code / Cursor 鍥涚 AI 缂栬緫鍣?/p></div></div>
+</div>
+<div class="cal cal-warn"><strong>鈿狅笍 閲嶈锛?/strong>鑷姩瀵煎嚭鍔熻兘闇€瑕?strong>鍓槧 5.9 鎴栨洿浣庣増鏈?/strong>銆?.0+ 寮圭獥澶浼氬共鎵拌嚜鍔ㄥ寲鑴氭湰銆?/div>
+</section>
+<section class="sc ai">
+<h2 class="sh">鏁版嵁娴侊細瀹夎閰嶇疆娴佺▼</h2>
+<div class="fa">
+<div class="fas"><div class="far" id="f-a1"><div class="fai" style="background:var(--a2)">馃摜</div><span>涓嬭浇 Skill</span></div><div class="farrow">鈫?/div><div class="far" id="f-a2"><div class="fai" style="background:var(--a1)">馃悕</div><span>Python 渚濊禆</span></div><div class="farrow">鈫?/div><div class="far" id="f-a3"><div class="fai" style="background:var(--a4)">馃幀</div><span>鍓槧 5.9</span></div><div class="farrow">鈫?/div><div class="far" id="f-a4"><div class="fai" style="background:var(--a5)">鉁?/div><span>灏辩华</span></div></div>
+<div class="flb" id="f-label">鐐瑰嚮銆屼笅涓€姝ャ€嶅紑濮?/div>
+<div class="fcs"><button onclick="flowNext()">涓嬩竴姝?/button><button onclick="flowReset()">閲嶇疆</button><span class="fp" id="f-progress">0 / 4</span></div>
+</div>
+</section>
+<section class="sc ai" id="q2"><h2 class="sh">灏忔祴楠?/h2>
+<div class="qc">
+<div class="qb" data-c="c"><h3 class="qq">鑷姩瀵煎嚭鍔熻兘鏀寔鍝釜鐗堟湰鐨勫壀鏄狅紵</h3><div class="qo-list" style="display:flex;flex-direction:column;gap:var(--s2)">
+<button class="qo" data-v="a" onclick="selOpt(this)"><div class="qr"></div><span>鍓槧 6.0 鍙婁互涓?/span></button>
+<button class="qo" data-v="b" onclick="selOpt(this)"><div class="qr"></div><span>浠绘剰鐗堟湰</span></button>
+<button class="qo" data-v="c" onclick="selOpt(this)"><div class="qr"></div><span>鍓槧 5.9 鍙婁互涓?/span></button>
+</div><div class="qfb"></div></div>
+<button style="padding:var(--s3) var(--s6);border:none;border-radius:var(--rs);font-family:var(--fd);font-weight:600;font-size:var(--tsm);cursor:pointer;background:var(--ac);color:#fff;margin-right:var(--s2)" onclick="checkQ('q2')">妫€鏌ョ瓟妗?/button>
+<button style="padding:var(--s3) var(--s6);border:none;border-radius:var(--rs);font-family:var(--fd);font-weight:600;font-size:var(--tsm);cursor:pointer;background:var(--brl);color:var(--cs)" onclick="resetQ('q2')">閲嶈瘯</button>
+</div>
+</section>
+</div></section>
+
+<section class="mod" id="m3" style="background:var(--cw)"><div class="mc">
+<header class="mh ai"><span class="mn">03</span><h1 class="mt">绱犳潗瀵煎叆涓庢椂闂磋酱</h1><p class="ms">瑙嗛銆侀煶棰戙€佸浘鐗囪嚜鍔ㄥ鍏ワ紝涓€鍙ヨ瘽鎺掑垪鍒版椂闂磋酱</p></header>
+<section class="sc ai">
+<h2 class="sh">绱犳潗瀵煎叆鐨勬牳蹇冮€昏緫</h2>
+<div class="tb"><div class="tc"><span class="tl-label">CODE</span><pre><code><span class="cc"># 鐢ㄦ埛璇寸殑璇濓細</span>
+<span class="cs">"鎶?D:\\鏃呰绱犳潗 鐨勮棰戝拰鐓х墖瀵煎叆鍓槧"</span>
+
+<span class="cc"># Skill 鍋氫簡浠€涔堬細</span>
+<span class="ck">1.</span> 鎵弿鏂囦欢澶癸紝璇嗗埆瑙嗛/鍥剧墖/闊抽
+<span class="ck">2.</span> 鎸夋枃浠跺悕鎴栦慨鏀规椂闂存帓搴?<span class="ck">3.</span> 鍒涘缓鍓槧鑽夌 JSON 缁撴瀯
+<span class="ck">4.</span> 灏嗙礌鏉愯矾寰勫啓鍏?tracks 杞ㄩ亾
+<span class="ck">5.</span> 淇濆瓨鍒板壀鏄犺崏绋跨洰褰?/code></pre></div>
+<div class="te"><span class="tl-label">PLAIN ENGLISH</span><div class="tl"><p class="tl">鐢ㄦ埛涓€鍙ヨ瘽鎻忚堪绱犳潗浣嶇疆</p><p class="tl">鑷姩鎵弿骞跺垎绫绘枃浠剁被鍨?/p><p class="tl">鎸夋椂闂撮『搴忔帓鍒?/p><p class="tl">鐢熸垚鍓槧鑳借瘑鍒殑鑽夌鏍煎紡</p><p class="tl">鐩存帴鍑虹幇鍦ㄥ壀鏄犵殑鑽夌鍒楄〃閲?/p></div></div>
+</div>
+</section>
+<section class="sc ai" id="q3"><h2 class="sh">灏忔祴楠?/h2>
+<div class="qc">
+<div class="qb" data-c="a"><h3 class="qq">绱犳潗瀵煎叆鍚庯紝鍦ㄥ摢閲屽彲浠ョ湅鍒扮粨鏋滐紵</h3><div class="qo-list" style="display:flex;flex-direction:column;gap:var(--s2)">
+<button class="qo" data-v="a" onclick="selOpt(this)"><div class="qr"></div><span>鍓槧鐨勮崏绋垮垪琛紙鍙兘闇€瑕侀噸鍚壀鏄犲埛鏂帮級</span></button>
+<button class="qo" data-v="b" onclick="selOpt(this)"><div class="qr"></div><span>鑷姩鍦ㄥ壀鏄犱腑鎵撳紑棰勮</span></button>
+</div><div class="qfb"></div></div>
+<button style="padding:var(--s3) var(--s6);border:none;border-radius:var(--rs);font-family:var(--fd);font-weight:600;font-size:var(--tsm);cursor:pointer;background:var(--ac);color:#fff;margin-right:var(--s2)" onclick="checkQ('q3')">妫€鏌ョ瓟妗?/button>
+<button style="padding:var(--s3) var(--s6);border:none;border-radius:var(--rs);font-family:var(--fd);font-weight:600;font-size:var(--tsm);cursor:pointer;background:var(--brl);color:var(--cs)" onclick="resetQ('q3')">閲嶈瘯</button>
+</div>
+</section>
+</div></section>
+
+<section class="mod" id="m4" style="background:var(--cb)"><div class="mc">
+<header class="mh ai"><span class="mn">04</span><h1 class="mt">AI 閰嶉煶涓庡瓧骞?/h1><p class="ms">鏂囨杞闊炽€佽嚜鍔ㄥ瓧骞曠敓鎴愩€佹墦瀛楁満鍔ㄧ敾鏁堟灉</p></header>
+<section class="sc ai">
+<h2 class="sh">閰嶉煶 + 瀛楀箷宸ヤ綔娴?/h2>
+<div class="tb"><div class="tc"><span class="tl-label">CODE</span><pre><code><span class="cc"># 鐢ㄦ埛璇寸殑璇濓細</span>
+<span class="cs">"鍐欎竴娈电澶╃殑绗竴鏉ザ鑼剁殑鐭棰戞枃妗堬紝</span>
+<span class="cs">閰嶆俯鏌斿コ澹版梺鐧藉拰瀛楀箷"</span>
+
+<span class="cc"># Skill 鎵ц娴佺▼锛?/span>
+<span class="ck">1.</span> AI 鐢熸垚鐭棰戞枃妗堣剼鏈?<span class="ck">2.</span> 璋冪敤 TTS 寮曟搸鐢熸垚璇煶锛堝壀鏄犲師鐢?寰蒋锛?<span class="ck">3.</span> 鏍规嵁璇煶鑷姩鎷嗗彞
+<span class="ck">4.</span> 閫愬彞瀵归綈瀛楀箷鏃堕棿杞?<span class="ck">5.</span> 鍙€夛細娣诲姞鎵撳瓧鏈?娣″叆鍔ㄧ敾鏁堟灉</code></pre></div>
+<div class="te"><span class="tl-label">PLAIN ENGLISH</span><div class="tl"><p class="tl">AI 鍏堝啓濂芥枃妗?/p><p class="tl">鐒跺悗鐢ㄦ枃瀛楄浆璇煶锛圱TS锛夌敓鎴愰厤闊?/p><p class="tl">璇煶鑷姩鎷嗗垎鎴愪竴鍙ヤ竴鍙?/p><p class="tl">姣忓彞璇濆榻愬埌瀛楀箷杞ㄩ亾</p><p class="tl">杩樿兘鍔犳墦瀛楁満鏁堟灉璁╁瓧骞曟洿鐢熷姩</p></div></div>
+</div>
+<div class="cal cal-tip"><strong>馃挕</strong> 鏀寔鍓槧鍘熺敓闊宠壊鍜屽井杞?Azure 璇煶锛屽彲浠ユ牴鎹棰戦鏍奸€夋嫨涓嶅悓鐨勫０闊炽€?/div>
+</section>
+<section class="sc ai" id="q4"><h2 class="sh">灏忔祴楠?/h2>
+<div class="qc">
+<div class="qb" data-c="b"><h3 class="qq">瀛楀箷鏄€庝箞鍜岄厤闊冲榻愮殑锛?/h3><div class="qo-list" style="display:flex;flex-direction:column;gap:var(--s2)">
+<button class="qo" data-v="a" onclick="selOpt(this)"><div class="qr"></div><span>鎵嬪姩涓€鍙ヤ竴鍙ヨ创涓婂幓</span></button>
+<button class="qo" data-v="b" onclick="selOpt(this)"><div class="qr"></div><span>鏍规嵁閰嶉煶鑷姩鎷嗗彞锛岄€愬彞瀵归綈鏃堕棿杞?/span></button>
+</div><div class="qfb"></div></div>
+<button style="padding:var(--s3) var(--s6);border:none;border-radius:var(--rs);font-family:var(--fd);font-weight:600;font-size:var(--tsm);cursor:pointer;background:var(--ac);color:#fff;margin-right:var(--s2)" onclick="checkQ('q4')">妫€鏌ョ瓟妗?/button>
+<button style="padding:var(--s3) var(--s6);border:none;border-radius:var(--rs);font-family:var(--fd);font-weight:600;font-size:var(--tsm);cursor:pointer;background:var(--brl);color:var(--cs)" onclick="resetQ('q4')">閲嶈瘯</button>
+</div>
+</section>
+</div></section>
+
+<section class="mod" id="m5" style="background:var(--cw)"><div class="mc">
+<header class="mh ai"><span class="mn">05</span><h1 class="mt">鐗规晥涓庨煶涔?/h1><p class="ms">鎼滅储鍓槧鐗规晥搴撱€佽嚜鍔ㄩ厤涔愩€佺綉椤靛姩鏁堣浆瑙嗛</p></header>
+<section class="sc ai">
+<h2 class="sh">鐗规晥鎼滅储涓庡簲鐢?/h2>
+<div class="tb"><div class="tc"><span class="tl-label">CODE</span><pre><code><span class="cc"># 鐢ㄦ埛璇寸殑璇濓細</span>
+<span class="cs">"鍔犱竴涓ⅵ骞诲厜鏁堢殑杞満"</span>
+
+<span class="cc"># Skill 鍐呴儴閫昏緫锛?/span>
+<span class="ck">1.</span> 鎼滅储鍓槧鍐呯疆鐗规晥搴擄紙鎸夊悕绉板尮閰嶏級
+<span class="ck">2.</span> 鎵惧埌鐗规晥璧勬簮 ID
+<span class="ck">3.</span> 鍦ㄦ椂闂磋酱瀵瑰簲浣嶇疆鎻掑叆鐗规晥
+<span class="ck">4.</span> 璁剧疆鐗规晥鎸佺画鏃堕棿鍜屽弬鏁?/code></pre></div>
+<div class="te"><span class="tl-label">PLAIN ENGLISH</span><div class="tl"><p class="tl">鐢ㄦ埛鎻忚堪鎯宠鐨勭壒鏁堥鏍?/p><p class="tl">鍦ㄥ壀鏄犵殑鍐呯疆鐗规晥搴撲腑鎼滅储</p><p class="tl">鎵惧埌鍚庤嚜鍔ㄦ彃鍏ュ埌鏃堕棿杞?/p><p class="tl">璁剧疆鍚堥€傜殑鎸佺画鏃堕棿鍜屽弬鏁?/p></div></div>
+</div>
+<div class="cal cal-tip"><strong>馃挕 缃戦〉杞棰戯細</strong>鍙互鐢?HTML/JS/Canvas 鍐欏姩鐢伙紝閫氳繃 Playwright 鑷姩褰曞睆鍙樻垚瑙嗛绱犳潗锛岀洿鎺ュ鍏ュ壀鏄犮€傚墠绔姩鏁堝簱锛圱hree.js銆丟SAP銆丩ottie锛夐兘鑳界敤锛?/div>
+</section>
+<section class="sc ai" id="q5"><h2 class="sh">灏忔祴楠?/h2>
+<div class="qc">
+<div class="qb" data-c="c"><h3 class="qq">"缃戦〉杞棰?鍔熻兘渚濊禆浠€涔堝伐鍏锋潵褰曞睆锛?/h3><div class="qo-list" style="display:flex;flex-direction:column;gap:var(--s2)">
+<button class="qo" data-v="a" onclick="selOpt(this)"><div class="qr"></div><span>OBS Studio</span></button>
+<button class="qo" data-v="b" onclick="selOpt(this)"><div class="qr"></div><span>鍓槧鍐呯疆褰曞睆</span></button>
+<button class="qo" data-v="c" onclick="selOpt(this)"><div class="qr"></div><span>Playwright 鏅鸿兘褰曞睆寮曟搸</span></button>
+</div><div class="qfb"></div></div>
+<button style="padding:var(--s3) var(--s6);border:none;border-radius:var(--rs);font-family:var(--fd);font-weight:600;font-size:var(--tsm);cursor:pointer;background:var(--ac);color:#fff;margin-right:var(--s2)" onclick="checkQ('q5')">妫€鏌ョ瓟妗?/button>
+<button style="padding:var(--s3) var(--s6);border:none;border-radius:var(--rs);font-family:var(--fd);font-weight:600;font-size:var(--tsm);cursor:pointer;background:var(--brl);color:var(--cs)" onclick="resetQ('q5')">閲嶈瘯</button>
+</div>
+</section>
+</div></section>
+
+<section class="mod" id="m6" style="background:var(--cb)"><div class="mc">
+<header class="mh ai"><span class="mn">06</span><h1 class="mt">鑷姩瀵煎嚭涓庨珮绾у姛鑳?/h1><p class="ms">涓€閿鍑?MP4銆佹櫤鑳藉彉鐒︺€佸奖瑙嗚В璇?/p></header>
+<section class="sc ai">
+<h2 class="sh">鏅鸿兘鍙樼劍锛氳褰曞睆鍙樼數褰?/h2>
+<div class="pc">
+<div class="pcc"><h4>馃攳 鑷姩鎺ㄨ繘</h4><p>褰曞睆澶钩娣★紵鑷姩鎶婇暅澶存帹杩涘埌榧犳爣鐐瑰嚮鐨勪綅缃紝鍍忕數褰辩壒鍐欎竴鏍枫€?/p></div>
+<div class="pcc"><h4>馃敶 绾㈠湀鏍囪</h4><p>榧犳爣鐐瑰摢閲岋紝鍝噷灏辫嚜鍔ㄥ嚭鐜板皬绾㈠湀锛岃浼椾竴鐪煎氨鑳界湅鍒伴噸鐐规搷浣溿€?/p></div>
+<div class="pcc"><h4>馃幀 涓濇粦璺熼殢</h4><p>榧犳爣绉诲姩鏃讹紝鐢婚潰鍍忔憚鍍忔満浜戝彴涓€鏍峰钩婊戣窡闅忥紝鍐嶄篃涓嶆€曠敾闈㈠お灏忕湅涓嶆竻銆?/p></div>
+<div class="pcc"><h4>馃搳 褰辫瑙ｈ</h4><p>AI 鍒嗘瀽瑙嗛鍐呭锛岃嚜鍔ㄧ敓鎴愬垎闀滆剼鏈苟鍚堟垚瑙ｈ瑙嗛锛?0 绉掓悶瀹氥€?/p></div>
+</div>
+</section>
+<section class="sc ai">
+<h2 class="sh">鑷姩瀵煎嚭</h2>
+<div class="tb"><div class="tc"><span class="tl-label">CODE</span><pre><code><span class="cc"># 鑷姩瀵煎嚭娴佺▼锛?/span>
+<span class="ck">1.</span> 鎵撳紑鍓槧鑽夌
+<span class="ck">2.</span> 妯℃嫙鐐瑰嚮銆屽鍑恒€嶆寜閽?<span class="ck">3.</span> 閫夋嫨鍒嗚鲸鐜囷紙1080P / 4K锛?<span class="ck">4.</span> 绛夊緟娓叉煋瀹屾垚
+<span class="ck">5.</span> 鑾峰彇瀵煎嚭鏂囦欢璺緞
+
+<span class="cc"># 鈿狅笍 娉ㄦ剰浜嬮」锛?/span>
+<span class="cc"># - 瀵煎嚭鏃朵笉瑕佸姩榧犳爣閿洏</span>
+<span class="cc"># - 浠呮敮鎸佸壀鏄?5.9 鍙婁互涓?/span>
+<span class="cc"># - 6.0+ 寮圭獥浼氬共鎵拌剼鏈?/span></code></pre></div>
+<div class="te"><span class="tl-label">PLAIN ENGLISH</span><div class="tl"><p class="tl">鑷姩鎵撳紑鑽夌骞剁偣鍑诲鍑?/p><p class="tl">閫夋嫨浣犳兂瑕佺殑鍒嗚鲸鐜?/p><p class="tl">绛夋覆鏌撳畬鎴愬悗鍛婅瘔浣犳枃浠跺湪鍝?/p><p class="tl">瀵煎嚭鏃跺埆纰伴紶鏍囷紒鑴氭湰鍦ㄦā鎷熸搷浣?/p></div></div>
+</div>
+</section>
+<section class="sc ai" id="q6"><h2 class="sh">灏忔祴楠?/h2>
+<div class="qc">
+<div class="qb" data-c="a"><h3 class="qq">鏅鸿兘鍙樼劍鍔熻兘鐨勪富瑕佷綔鐢ㄦ槸浠€涔堬紵</h3><div class="qo-list" style="display:flex;flex-direction:column;gap:var(--s2)">
+<button class="qo" data-v="a" onclick="selOpt(this)"><div class="qr"></div><span>璁╁钩娣＄殑褰曞睆鑷姩鍙樻垚甯﹂暅澶存劅鐨勬紨绀鸿棰?/span></button>
+<button class="qo" data-v="b" onclick="selOpt(this)"><div class="qr"></div><span>鎻愰珮瑙嗛鐨勫垎杈ㄧ巼鍜屽抚鐜?/span></button>
+<button class="qo" data-v="c" onclick="selOpt(this)"><div class="qr"></div><span>鑷姩娣诲姞鑳屾櫙闊充箰</span></button>
+</div><div class="qfb"></div></div>
+<button style="padding:var(--s3) var(--s6);border:none;border-radius:var(--rs);font-family:var(--fd);font-weight:600;font-size:var(--tsm);cursor:pointer;background:var(--ac);color:#fff;margin-right:var(--s2)" onclick="checkQ('q6')">妫€鏌ョ瓟妗?/button>
+<button style="padding:var(--s3) var(--s6);border:none;border-radius:var(--rs);font-family:var(--fd);font-weight:600;font-size:var(--tsm);cursor:pointer;background:var(--brl);color:var(--cs)" onclick="resetQ('q6')">閲嶈瘯</button>
+</div>
+</section>
+</div></section>
+
+<footer class="footer"><p>馃幀 鍓槧 Editor Skill 浜や簰寮忚绋?鈥?鐢?OpenClaw 鑷姩鐢熸垚</p></footer>
+
+<script>
+var pb=document.getElementById('pb');var dots=document.querySelectorAll('.ndot');var mods=[];dots.forEach(function(d){mods.push(document.getElementById(d.dataset.target));});
+window.addEventListener('scroll',function(){requestAnimationFrame(function(){var s=window.scrollY,h=document.documentElement.scrollHeight-window.innerHeight;if(h>0)pb.style.width=(s/h*100)+'%';var active=-1;mods.forEach(function(m,i){if(m&&m.getBoundingClientRect().top<200)active=i;});dots.forEach(function(d,i){d.classList.toggle('active',i===active);d.classList.toggle('visited',i<active);});});},{passive:true});
+dots.forEach(function(d){d.addEventListener('click',function(){var t=document.getElementById(d.dataset.target);if(t)t.scrollIntoView({behavior:'smooth'});});});
+var obs=new IntersectionObserver(function(entries){entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target);}});},{rootMargin:'0px 0px -10% 0px',threshold:0.1});
+document.querySelectorAll('.ai').forEach(function(el){obs.observe(el);});
+
+function selOpt(btn){var b=btn.closest('.qb');b.querySelectorAll('.qo').forEach(function(o){o.classList.remove('sel');});btn.classList.add('sel');}
+function checkQ(id){var c=document.getElementById(id);var qs=c.querySelectorAll('.qb');var ok=0;qs.forEach(function(q){var sel=q.querySelector('.qo.sel');var fb=q.querySelector('.qfb');var cr=q.dataset.c;if(!sel){fb.textContent='鍏堥€変竴涓瓟妗堬紒';fb.className='qfb show fw';return;}if(sel.dataset.v===cr){ok++;sel.classList.add('ok');fb.innerHTML='<strong>姝ｇ‘锛?/strong>';fb.className='qfb show fok';}else{sel.classList.add('no');var cor=q.querySelector('[data-v="'+cr+'"]');if(cor)cor.classList.add('ok');fb.innerHTML='<strong>涓嶅お瀵广€?/strong>';fb.className='qfb show fno';}q.querySelectorAll('.qo').forEach(function(o){o.style.pointerEvents='none';});});}
+function resetQ(id){var c=document.getElementById(id);c.querySelectorAll('.qo').forEach(function(o){o.classList.remove('sel','ok','no');o.style.pointerEvents='auto';});c.querySelectorAll('.qfb').forEach(function(f){f.className='qfb';f.textContent='';});}
+
+var chatIdx=0;var chatMsgs=document.querySelectorAll('#chat-msgs .cmsg');
+var actors={user:{i:'浣?,c:'var(--a2)'},ai:{i:'AI',c:'var(--a1)'}};
+function playChatNext(){if(chatIdx>=chatMsgs.length)return;var msg=chatMsgs[chatIdx];var s=msg.dataset.sender;var t=document.getElementById('chat-typing');var a=document.getElementById('typing-avatar');a.textContent=actors[s].i;a.style.background=actors[s].c;t.style.display='flex';setTimeout(function(){t.style.display='none';msg.style.display='flex';chatIdx++;document.getElementById('chat-progress').textContent=chatIdx+' / '+chatMsgs.length;},800);}
+function playChatAll(){var iv=setInterval(function(){if(chatIdx>=chatMsgs.length){clearInterval(iv);return;}playChatNext();},1200);}
+function resetChat(){chatIdx=0;chatMsgs.forEach(function(m){m.style.display='none';});document.getElementById('chat-progress').textContent='0 / '+chatMsgs.length;}
+
+var flowIdx=0;var flowSteps=[{a:'f-a1',l:'涓嬭浇 Skill 鍒版湰鍦?skills 鐩綍'},{a:'f-a2',l:'瀹夎 Python 渚濊禆鍜?Playwright'},{a:'f-a3',l:'瀹夎鍓槧 5.9 涓撲笟鐗?},{a:'f-a4',l:'閰嶇疆瀹屾垚锛屽彲浠ュ紑濮嬩娇鐢ㄤ簡锛?}];
+function flowNext(){if(flowIdx>=flowSteps.length)return;document.querySelectorAll('.far').forEach(function(a){a.classList.remove('act');});document.getElementById(flowSteps[flowIdx].a).classList.add('act');document.getElementById('f-label').textContent=flowSteps[flowIdx].l;flowIdx++;document.getElementById('f-progress').textContent=Math.min(flowIdx,flowSteps.length)+' / '+flowSteps.length;}
+function flowReset(){flowIdx=0;document.querySelectorAll('.far').forEach(function(a){a.classList.remove('act');});document.getElementById('f-label').textContent='鐐瑰嚮銆屼笅涓€姝ャ€嶅紑濮?;document.getElementById('f-progress').textContent='0 / '+flowSteps.length;}
+</script>
+</body>
+</html>
