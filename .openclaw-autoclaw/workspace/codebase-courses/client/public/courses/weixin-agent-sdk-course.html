@@ -1,0 +1,874 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>weixin-agent-sdk 交互式教程</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Bricolage+Grotesque:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --green:#07C160;--green-light:#0dd96b;--green-dark:#059a4c;--green-bg:rgba(7,193,96,.08);
+  --bg:#FAF8F5;--bg-card:#fff;--bg-code:#1e1e2e;--bg-code-light:#f4f2ef;
+  --text:#2c2c2c;--text-light:#6b6b6b;--text-lighter:#999;
+  --border:#e8e5e0;--border-light:#f0ede8;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.06);--shadow-md:0 4px 16px rgba(0,0,0,.08);--shadow-lg:0 8px 32px rgba(0,0,0,.12);
+  --radius:12px;--radius-sm:8px;--radius-lg:16px;
+  --font-body:'DM Sans',system-ui,sans-serif;--font-heading:'Bricolage Grotesque',sans-serif;--font-mono:'JetBrains Mono',monospace;
+  --max-width:800px;
+}
+html{scroll-behavior:smooth;font-size:16px}
+body{font-family:var(--font-body);background:var(--bg);color:var(--text);line-height:1.7;overflow-x:hidden}
+
+#progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--green),var(--green-light));z-index:1000;transition:width .2s ease;width:0}
+
+#module-nav{position:fixed;top:0;left:0;right:0;z-index:900;background:rgba(250,248,245,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--border-light);transform:translateY(-100%);transition:transform .3s ease}
+#module-nav.visible{transform:translateY(0)}
+#module-nav-inner{max-width:var(--max-width);margin:0 auto;padding:10px 24px;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#module-nav-inner::-webkit-scrollbar{display:none}
+.nav-pill{flex-shrink:0;padding:6px 14px;border-radius:20px;font-size:13px;font-weight:500;color:var(--text-light);background:transparent;border:none;cursor:pointer;transition:all .2s;white-space:nowrap;font-family:var(--font-body)}
+.nav-pill:hover{background:var(--green-bg);color:var(--green-dark)}
+.nav-pill.active{background:var(--green);color:#fff}
+
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 24px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-200px;right:-200px;width:500px;height:500px;background:radial-gradient(circle,rgba(7,193,96,.12),transparent 70%);border-radius:50%;pointer-events:none}
+.hero::after{content:'';position:absolute;bottom:-150px;left:-150px;width:400px;height:400px;background:radial-gradient(circle,rgba(7,193,96,.08),transparent 70%);border-radius:50%;pointer-events:none}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 16px;border-radius:20px;background:var(--green-bg);border:1px solid rgba(7,193,96,.2);font-size:13px;font-weight:500;color:var(--green-dark);margin-bottom:24px}
+.hero h1{font-family:var(--font-heading);font-size:clamp(2.2rem,6vw,3.5rem);font-weight:700;line-height:1.15;margin-bottom:16px;color:var(--text)}
+.hero h1 .accent{color:var(--green)}
+.hero p{font-size:clamp(1rem,2.5vw,1.2rem);color:var(--text-light);max-width:560px;margin-bottom:32px}
+.hero-stats{display:flex;gap:32px;flex-wrap:wrap;justify-content:center}
+.hero-stat{text-align:center}
+.hero-stat .num{font-family:var(--font-heading);font-size:1.8rem;font-weight:700;color:var(--green)}
+.hero-stat .label{font-size:13px;color:var(--text-lighter)}
+.scroll-hint{position:absolute;bottom:32px;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--text-lighter);font-size:13px;animation:bounce 2s infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+
+main{max-width:var(--max-width);margin:0 auto;padding:0 24px 80px}
+
+.module{margin-bottom:80px;opacity:0;transform:translateY(30px);transition:opacity .6s ease,transform .6s ease}
+.module.visible{opacity:1;transform:translateY(0)}
+.module-num{font-family:var(--font-mono);font-size:13px;color:var(--green);font-weight:600;letter-spacing:1px;margin-bottom:8px}
+.module h2{font-family:var(--font-heading);font-size:clamp(1.6rem,4vw,2.2rem);font-weight:700;margin-bottom:12px;line-height:1.25}
+.module h3{font-family:var(--font-heading);font-size:1.15rem;font-weight:600;margin:24px 0 12px}
+.module>p{color:var(--text-light);font-size:1.05rem;margin-bottom:20px}
+
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px;margin:20px 0;box-shadow:var(--shadow-sm)}
+.card p{margin-bottom:8px}.card p:last-child{margin-bottom:0}
+
+.aha-card{background:linear-gradient(135deg,#f0faf4,#e8f8ef);border:1px solid rgba(7,193,96,.2);border-radius:var(--radius-lg);padding:20px 24px;margin:24px 0;display:flex;gap:12px;align-items:flex-start}
+.aha-icon{flex-shrink:0;width:36px;height:36px;border-radius:10px;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;font-family:var(--font-heading)}
+.aha-card h4{font-family:var(--font-heading);font-size:15px;font-weight:600;color:var(--green-dark);margin-bottom:4px}
+.aha-card p{font-size:14px;color:var(--text-light);line-height:1.6}
+
+.code-block{background:var(--bg-code);border-radius:var(--radius);overflow:hidden;margin:20px 0;box-shadow:var(--shadow-md)}
+.code-header{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:rgba(255,255,255,.05);border-bottom:1px solid rgba(255,255,255,.08)}
+.code-lang{font-family:var(--font-mono);font-size:12px;color:rgba(255,255,255,.5);font-weight:500}
+.code-content{padding:20px;overflow-x:auto}
+.code-content pre{margin:0;font-family:var(--font-mono);font-size:14px;line-height:1.7;color:#cdd6f4;white-space:pre;tab-size:2}
+.code-content .kw{color:#cba6f7}.code-content .fn{color:#89b4fa}.code-content .str{color:#a6e3a1}
+.code-content .cm{color:#6c7086;font-style:italic}.code-content .type{color:#f9e2af}
+.code-content .num{color:#fab387}.code-content .op{color:#89dceb}.code-content .prop{color:#94e2d5}
+
+.dual-code{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:20px 0;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-md)}
+.dual-code .code-panel{background:var(--bg-code);padding:16px 20px;overflow-x:auto}
+.dual-code .code-panel:first-child{border-right:1px solid rgba(255,255,255,.08)}
+.dual-code .panel-label{font-family:var(--font-mono);font-size:11px;color:rgba(255,255,255,.4);margin-bottom:10px;text-transform:uppercase;letter-spacing:1px}
+.dual-code pre{margin:0;font-family:var(--font-mono);font-size:13px;line-height:1.65;color:#cdd6f4;white-space:pre;tab-size:2}
+
+.flow-container{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:32px 24px;margin:24px 0;overflow:hidden}
+.flow-title{font-family:var(--font-heading);font-size:15px;font-weight:600;margin-bottom:20px;color:var(--text)}
+.flow-steps{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.flow-node{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 18px;border-radius:var(--radius);border:2px solid var(--border);background:var(--bg);min-width:90px;transition:all .4s ease}
+.flow-node.active{border-color:var(--green);background:var(--green-bg);box-shadow:0 0 20px rgba(7,193,96,.15)}
+.flow-node .icon{font-size:24px}
+.flow-node .label{font-size:12px;font-weight:600;color:var(--text);text-align:center}
+.flow-node .sub{font-size:10px;color:var(--text-lighter);font-family:var(--font-mono)}
+.flow-arrow{font-size:18px;color:var(--text-lighter);transition:color .3s}
+.flow-arrow.active{color:var(--green)}
+.flow-desc{text-align:center;margin-top:16px;font-size:14px;color:var(--text-light);min-height:20px;transition:opacity .3s}
+
+.imessage{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px;margin:24px 0;max-width:480px;margin-left:auto;margin-right:auto}
+.imessage-title{font-family:var(--font-heading);font-size:14px;font-weight:600;margin-bottom:16px;color:var(--text-light)}
+.imessage-bubble{max-width:80%;padding:10px 14px;border-radius:18px;margin-bottom:8px;font-size:14px;line-height:1.5;opacity:0;transform:translateY(10px);transition:all .4s ease;clear:both}
+.imessage-bubble.show{opacity:1;transform:translateY(0)}
+.imessage-bubble.them{background:#e9e9eb;color:var(--text);float:left;border-bottom-left-radius:4px}
+.imessage-bubble.me{background:var(--green);color:#fff;float:right;border-bottom-right-radius:4px}
+.imessage-bubble.system{background:#f0ede8;color:var(--text-light);float:none;text-align:center;font-size:12px;max-width:100%;border-radius:8px;margin:8px auto}
+.imessage::after{content:'';display:table;clear:both}
+
+.type-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin:20px 0}
+.type-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;text-align:center;transition:all .3s;cursor:default}
+.type-card:hover{border-color:var(--green);transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.type-card .type-icon{font-size:28px;margin-bottom:8px}
+.type-card .type-name{font-family:var(--font-mono);font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px}
+.type-card .type-desc{font-size:12px;color:var(--text-lighter)}
+
+.aes-flow{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px;margin:20px 0;text-align:center}
+.aes-stages{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;margin:16px 0}
+.aes-stage{padding:10px 14px;border-radius:var(--radius-sm);font-family:var(--font-mono);font-size:12px;border:1px solid var(--border);background:var(--bg);transition:all .4s;min-width:80px}
+.aes-stage.active{border-color:var(--green);background:var(--green-bg);color:var(--green-dark);font-weight:600}
+.aes-arrow{font-size:16px;color:var(--text-lighter)}
+
+.quiz{background:var(--bg-card);border:2px solid var(--border);border-radius:var(--radius-lg);padding:24px;margin:28px 0;transition:border-color .3s}
+.quiz.correct{border-color:var(--green)}.quiz.wrong{border-color:#e74c3c}
+.quiz-q{font-family:var(--font-heading);font-size:15px;font-weight:600;margin-bottom:16px;color:var(--text)}
+.quiz-q .q-icon{margin-right:6px}
+.quiz-options{display:flex;flex-direction:column;gap:8px}
+.quiz-opt{display:flex;align-items:center;gap:10px;padding:12px 16px;border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;transition:all .2s;font-size:14px}
+.quiz-opt:hover{border-color:var(--green);background:var(--green-bg)}
+.quiz-opt.selected{border-color:var(--green);background:var(--green-bg)}
+.quiz-opt.correct-answer{border-color:var(--green);background:#d4edda}
+.quiz-opt.wrong-answer{border-color:#e74c3c;background:#fde8e8}
+.quiz-opt .opt-letter{width:28px;height:28px;border-radius:50%;background:var(--bg);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;flex-shrink:0;transition:all .2s}
+.quiz-opt:hover .opt-letter,.quiz-opt.selected .opt-letter{background:var(--green);color:#fff;border-color:var(--green)}
+.quiz-opt.correct-answer .opt-letter{background:var(--green);color:#fff;border-color:var(--green)}
+.quiz-opt.wrong-answer .opt-letter{background:#e74c3c;color:#fff;border-color:#e74c3c}
+.quiz-feedback{margin-top:12px;font-size:14px;padding:12px 16px;border-radius:var(--radius-sm);display:none}
+.quiz-feedback.show{display:block}
+.quiz-feedback.success{background:#d4edda;color:#155724}
+.quiz-feedback.error{background:#fde8e8;color:#721c24}
+
+.tooltip{position:relative;border-bottom:1px dotted var(--green-dark);cursor:help;color:var(--green-dark);font-weight:500}
+.tooltip::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%) scale(.95);background:var(--bg-code);color:#cdd6f4;padding:8px 12px;border-radius:var(--radius-sm);font-size:12px;font-family:var(--font-body);font-weight:400;white-space:nowrap;pointer-events:none;opacity:0;transition:all .2s;z-index:100;box-shadow:var(--shadow-lg);max-width:280px;white-space:normal;text-align:center}
+.tooltip::before{content:'';position:absolute;bottom:calc(100% + 2px);left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:var(--bg-code);opacity:0;transition:all .2s;z-index:100}
+.tooltip:hover::after,.tooltip:hover::before{opacity:1;transform:translateX(-50%) scale(1)}
+
+.arch-diagram{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:28px;margin:24px 0}
+.arch-tree{font-family:var(--font-mono);font-size:13px;line-height:2;color:var(--text)}
+.arch-tree .folder{color:var(--green-dark);font-weight:600}
+.arch-tree .file{color:var(--text)}
+.arch-tree .desc{color:var(--text-lighter);font-style:italic;font-family:var(--font-body);font-size:12px}
+
+.divider{height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);margin:60px 0}
+
+footer{text-align:center;padding:40px 24px;color:var(--text-lighter);font-size:13px;border-top:1px solid var(--border-light)}
+footer a{color:var(--green);text-decoration:none}footer a:hover{text-decoration:underline}
+
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:20px 0;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-md);border:1px solid var(--border)}
+.compare-col{padding:20px}
+.compare-col:first-child{background:var(--green-bg)}
+.compare-col:last-child{background:var(--bg)}
+.compare-col h4{font-family:var(--font-heading);font-size:14px;margin-bottom:12px}
+.compare-col:first-child h4{color:var(--green-dark)}
+.compare-col:last-child h4{color:var(--text-light)}
+.compare-col ul{list-style:none;padding:0;font-size:14px;color:var(--text-light)}
+.compare-col li{padding:4px 0;padding-left:18px;position:relative}
+.compare-col li::before{content:'';position:absolute;left:0;top:11px;width:6px;height:6px;border-radius:50%}
+.compare-col:first-child li::before{background:var(--green)}
+.compare-col:last-child li::before{background:var(--border)}
+
+@keyframes fadeInUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.typing-dots span{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);margin:0 2px;animation:pulse 1.4s infinite}
+.typing-dots span:nth-child(2){animation-delay:.2s}
+.typing-dots span:nth-child(3){animation-delay:.4s}
+
+@media(max-width:640px){
+  .dual-code{grid-template-columns:1fr}
+  .dual-code .code-panel:first-child{border-right:none;border-bottom:1px solid rgba(255,255,255,.08)}
+  .type-grid{grid-template-columns:repeat(2,1fr)}
+  .flow-steps{flex-direction:column}
+  .flow-arrow{transform:rotate(90deg)}
+  .hero-stats{gap:20px}
+  main{padding:0 16px 60px}
+  .compare-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+
+<nav id="module-nav">
+  <div id="module-nav-inner">
+    <button class="nav-pill" data-target="mod1">是什么</button>
+    <button class="nav-pill" data-target="mod2">三行接入</button>
+    <button class="nav-pill" data-target="mod3">消息接收</button>
+    <button class="nav-pill" data-target="mod4">媒体处理</button>
+    <button class="nav-pill" data-target="mod5">发送回复</button>
+    <button class="nav-pill" data-target="mod6">容错机制</button>
+    <button class="nav-pill" data-target="mod7">ACP适配</button>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-badge"><span>⭐</span> <span style="color:#f5a623;font-weight:700">953</span> Stars on GitHub</div>
+  <h1>微信 × AI Agent<br><span class="accent">桥接框架</span></h1>
+  <p>三行代码，将任意 AI 后端接入微信。无需服务器、无需公网 IP、无需配置回调。</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="num">TypeScript</div><div class="label">核心语言</div></div>
+    <div class="hero-stat"><div class="num">3 步</div><div class="label">快速接入</div></div>
+    <div class="hero-stat"><div class="num">0</div><div class="label">需要公网服务器</div></div>
+  </div>
+  <div class="scroll-hint"><span>↓</span><span>开始学习</span></div>
+</section>
+
+<main>
+
+<!-- MODULE 1 -->
+<section class="module" id="mod1">
+  <div class="module-num">MODULE 01</div>
+  <h2>这是什么？</h2>
+  <p><strong>weixin-agent-sdk</strong> 是一个 TypeScript 编写的开源框架，它的核心目标是：<strong>让你能通过微信和任意 AI Agent 对话</strong>。</p>
+  <p>你不需要搭建服务器，不需要公网 IP，甚至不需要了解微信的内部协议。SDK 通过模拟微信客户端的行为，用
+    <span class="tooltip" data-tip="Long Polling: 客户端持续发起请求，服务端有数据时才返回，避免空转">长轮询</span>
+    的方式接收消息，再转发给你定义的 AI Agent 处理。</p>
+
+  <h3>📖 一个真实场景</h3>
+  <p>想象一下这个流程：</p>
+
+  <div class="imessage" id="scene1">
+    <div class="imessage-title">💬 微信对话演示</div>
+    <div class="imessage-bubble them" data-delay="0">帮我写首关于春天的诗</div>
+    <div class="imessage-bubble system" data-delay="800"><span class="typing-dots"><span></span><span></span><span></span></span> Claude 正在思考...</div>
+    <div class="imessage-bubble me" data-delay="2200">春风拂面百花开，<br>细雨润物燕归来。<br>柳丝轻舞溪边绿，<br>桃红李白满园栽。</div>
+    <div class="imessage-bubble them" data-delay="3500">写得真好！再写一首秋天的</div>
+    <div class="imessage-bubble system" data-delay="4200"><span class="typing-dots"><span></span><span></span><span></span></span> Claude 正在思考...</div>
+    <div class="imessage-bubble me" data-delay="5600">秋风萧瑟叶飘零，<br>雁阵南归天际明。<br>金菊傲霜独自绽，<br>稻浪翻滚庆年丰。</div>
+  </div>
+
+  <h3>🔄 数据是怎么流动的？</h3>
+  <div class="flow-container" id="flow1">
+    <div class="flow-title">消息处理全流程</div>
+    <div class="flow-steps">
+      <div class="flow-node" data-step="0"><div class="icon">👤</div><div class="label">微信用户</div><div class="sub">发送消息</div></div>
+      <div class="flow-arrow" data-step="0">→</div>
+      <div class="flow-node" data-step="1"><div class="icon">📱</div><div class="label">微信服务器</div><div class="sub">存储消息</div></div>
+      <div class="flow-arrow" data-step="1">→</div>
+      <div class="flow-node" data-step="2"><div class="icon">📡</div><div class="label">SDK Monitor</div><div class="sub">getUpdates</div></div>
+      <div class="flow-arrow" data-step="2">→</div>
+      <div class="flow-node" data-step="3"><div class="icon">🤖</div><div class="label">AI Agent</div><div class="sub">chat()</div></div>
+      <div class="flow-arrow" data-step="3">→</div>
+      <div class="flow-node" data-step="4"><div class="icon">📤</div><div class="label">SDK 发送</div><div class="sub">sendMessage</div></div>
+      <div class="flow-arrow" data-step="4">→</div>
+      <div class="flow-node" data-step="5"><div class="icon">👤</div><div class="label">微信用户</div><div class="sub">收到回复</div></div>
+    </div>
+    <div class="flow-desc" id="flow1-desc">点击"播放"查看数据流动过程</div>
+    <div style="text-align:center;margin-top:12px">
+      <button class="code-toggle" onclick="playFlow('flow1',6)" style="font-family:var(--font-body)">▶ 播放动画</button>
+    </div>
+  </div>
+
+  <div class="aha-card">
+    <div class="aha-icon">💡</div>
+    <div>
+      <h4>Aha! 关键洞察</h4>
+      <p>传统方案需要公网服务器 + 回调 URL（Webhook），而 weixin-agent-sdk 用的是<strong>客户端模拟 + 长轮询</strong>。这意味着你的 AI Bot 可以跑在任何一台能上网的电脑上，甚至是一台树莓派！</p>
+    </div>
+  </div>
+
+  <div class="quiz" data-answer="B">
+    <div class="quiz-q"><span class="q-icon">❓</span>weixin-agent-sdk 接收微信消息的方式是什么？</div>
+    <div class="quiz-options">
+      <div class="quiz-opt" data-val="A"><span class="opt-letter">A</span> WebSocket 长连接</div>
+      <div class="quiz-opt" data-val="B"><span class="opt-letter">B</span> HTTP 长轮询</div>
+      <div class="quiz-opt" data-val="C"><span class="opt-letter">C</span> Webhook 回调</div>
+      <div class="quiz-opt" data-val="D"><span class="opt-letter">D</span> gRPC 流式通信</div>
+    </div>
+    <div class="quiz-feedback"></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- MODULE 2 -->
+<section class="module" id="mod2">
+  <div class="module-num">MODULE 02</div>
+  <h2>三行代码接入</h2>
+  <p>接入 weixin-agent-sdk 只需要三步，核心是实现一个 <span class="tooltip" data-tip="Agent 接口：只需实现 chat() 方法，接收请求返回响应">Agent 接口</span>。</p>
+
+  <h3>📋 Agent 接口定义</h3>
+  <div class="dual-code">
+    <div class="code-panel">
+      <div class="panel-label">TypeScript 源码</div>
+      <pre><span class="kw">interface</span> <span class="type">Agent</span> {
+  <span class="fn">chat</span>(request: <span class="type">ChatRequest</span>):
+    <span class="type">Promise</span>&lt;<span class="type">ChatResponse</span>&gt;;
+}
+
+<span class="kw">interface</span> <span class="type">ChatRequest</span> {
+  conversationId: <span class="type">string</span>;
+  text: <span class="type">string</span>;
+  media?: {
+    type, filePath, mimeType, fileName
+  };
+}
+
+<span class="kw">interface</span> <span class="type">ChatResponse</span> {
+  text?: <span class="type">string</span>;
+  media?: { type, url, fileName };
+}</pre>
+    </div>
+    <div class="code-panel">
+      <div class="panel-label">中文翻译</div>
+      <pre><span class="kw">接口</span> <span class="type">Agent</span> {
+  <span class="fn">聊天</span>(请求: <span class="type">聊天请求</span>):
+    <span class="type">Promise</span>&lt;<span class="type">聊天响应</span>&gt;;
+}
+
+<span class="kw">接口</span> <span class="type">聊天请求</span> {
+  会话ID: <span class="type">字符串</span>;   <span class="cm">// 标识用户</span>
+  文本: <span class="type">字符串</span>;      <span class="cm">// 消息内容</span>
+  媒体?: {             <span class="cm">// 附件（可选）</span>
+    类型, 文件路径, MIME类型, 文件名
+  };
+}
+
+<span class="kw">接口</span> <span class="type">聊天响应</span> {
+  文本?: <span class="type">字符串</span>;     <span class="cm">// 回复内容</span>
+  媒体?: { 类型, URL, 文件名 };
+}</pre>
+    </div>
+  </div>
+
+  <h3>🚀 最简 Echo Bot</h3>
+  <div class="dual-code">
+    <div class="code-panel">
+      <div class="panel-label">TypeScript 源码</div>
+      <pre><span class="kw">import</span> { login, start }
+  <span class="kw">from</span> <span class="str">'weixin-agent-sdk'</span>;
+
+<span class="cm">// 1. 扫码登录微信</span>
+<span class="kw">await</span> <span class="fn">login</span>();
+
+<span class="cm">// 2. 实现 Agent 接口</span>
+<span class="kw">const</span> echoAgent = {
+  <span class="kw">async</span> <span class="fn">chat</span>({ text }) {
+    <span class="kw">return</span> { text: <span class="str">`你说了: ${text}`</span> };
+  }
+};
+
+<span class="cm">// 3. 启动消息循环</span>
+<span class="kw">await</span> <span class="fn">start</span>(echoAgent);</pre>
+    </div>
+    <div class="code-panel">
+      <div class="panel-label">逐行翻译</div>
+      <pre><span class="kw">导入</span> { 登录, 启动 }
+  <span class="kw">从</span> <span class="str">'weixin-agent-sdk'</span>;
+
+<span class="cm">// 1. 用手机扫码登录微信</span>
+<span class="kw">等待</span> <span class="fn">登录完成</span>();
+
+<span class="cm">// 2. 定义你的 AI Agent</span>
+<span class="kw">常量</span> 回声机器人 = {
+  <span class="kw">异步</span> <span class="fn">聊天</span>({ 文本 }) {
+    <span class="kw">返回</span> { 文本: <span class="str">`你说了: ${文本}`</span> };
+  }
+};
+
+<span class="cm">// 3. 开始监听微信消息</span>
+<span class="kw">等待</span> <span class="fn">启动</span>(回声机器人);</pre>
+    </div>
+  </div>
+
+  <div class="aha-card">
+    <div class="aha-icon">💡</div>
+    <div>
+      <h4>Aha! 接口设计哲学</h4>
+      <p>整个 SDK 的设计核心就是<strong>一个方法</strong>：<code>chat()</code>。不管你是接 GPT、Claude 还是本地模型，只要能实现这个方法，就能接入微信。这就是<strong>策略模式</strong>的经典应用——把变化的部分抽象成接口。</p>
+    </div>
+  </div>
+
+  <div class="quiz" data-answer="C">
+    <div class="quiz-q"><span class="q-icon">❓</span>实现一个最小可用的 Agent，你至少需要实现哪个方法？</div>
+    <div class="quiz-options">
+      <div class="quiz-opt" data-val="A"><span class="opt-letter">A</span> <code>onMessage()</code></div>
+      <div class="quiz-opt" data-val="B"><span class="opt-letter">B</span> <code>handleMessage()</code></div>
+      <div class="quiz-opt" data-val="C"><span class="opt-letter">C</span> <code>chat()</code></div>
+      <div class="quiz-opt" data-val="D"><span class="opt-letter">D</span> <code>respond()</code></div>
+    </div>
+    <div class="quiz-feedback"></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- MODULE 3 -->
+<section class="module" id="mod3">
+  <div class="module-num">MODULE 03</div>
+  <h2>消息是怎么收到的？</h2>
+  <p>SDK 使用 <span class="tooltip" data-tip="长轮询：客户端发送请求后，服务端会保持连接直到有新数据或超时才返回。比 WebSocket 更简单，不需要保持持久连接。">长轮询（Long Polling）</span>来接收消息，而不是 WebSocket。这是一个有意为之的设计选择。</p>
+
+  <h3>📊 长轮询 vs WebSocket</h3>
+  <div class="compare-grid">
+    <div class="compare-col">
+      <h4>🔄 长轮询（SDK 采用）</h4>
+      <ul>
+        <li>客户端发起 HTTP 请求</li>
+        <li>服务端保持连接，有数据时返回</li>
+        <li>超时（35s）后自动重试</li>
+        <li>无需维护持久连接</li>
+        <li>更容易穿越防火墙/代理</li>
+      </ul>
+    </div>
+    <div class="compare-col">
+      <h4>⚡ WebSocket</h4>
+      <ul>
+        <li>全双工持久连接</li>
+        <li>实时性更好</li>
+        <li>需要服务端支持</li>
+        <li>可能被中间代理断开</li>
+        <li>重连逻辑更复杂</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>🔧 getUpdates API 调用</h3>
+  <div class="dual-code">
+    <div class="code-panel">
+      <div class="panel-label">api.ts 源码</div>
+      <span class="kw">async</span> <span class="fn">getUpdates</span>(params) {
+  <span class="kw">const</span> rawText = <span class="kw">await</span> <span class="fn">apiFetch</span>({
+    baseUrl: params.baseUrl,
+    endpoint: <span class="str">"ilink/bot/getupdates"</span>,
+    body: <span class="type">JSON</span>.<span class="fn">stringify</span>({
+      get_updates_buf: params.get_updates_buf,
+      base_info: <span class="fn">buildBaseInfo</span>(),
+    }),
+    timeoutMs: <span class="num">35000</span>,  <span class="cm">// 35秒长轮询超时</span>
+  });
+  <span class="kw">return</span> <span class="type">JSON</span>.<span class="fn">parse</span>(rawText);
+}</pre>
+    </div>
+    <div class="code-panel">
+      <div class="panel-label">逐行翻译</div>
+      <pre><span class="kw">异步</span> <span class="fn">获取更新</span>(参数) {
+  <span class="kw">const</span> 原始文本 = <span class="kw">await</span> <span class="fn">发送API请求</span>({
+    基础地址: 参数.基础地址,
+    端点: <span class="str">"ilink/bot/getupdates"</span>,
+    请求体: <span class="type">JSON</span>.<span class="fn">序列化</span>({
+      同步缓冲区: 参数.同步缓冲区,
+      基础信息: <span class="fn">构建基础信息</span>(),
+    }),
+    超时: <span class="num">35000</span>,  <span class="cm">// 35秒</span>
+  });
+  <span class="kw">返回</span> <span class="type">JSON</span>.<span class="fn">解析</span>(原始文本);
+}</pre>
+    </div>
+  </div>
+
+  <h3>💬 组件对话：消息接收流程</h3>
+  <div class="imessage" id="scene2">
+    <div class="imessage-title">📡 Monitor 内部循环</div>
+    <div class="imessage-bubble system" data-delay="0">SDK 启动 monitor 循环...</div>
+    <div class="imessage-bubble them" data-delay="600">→ 调用 getUpdates（长轮询）</div>
+    <div class="imessage-bubble them" data-delay="1200">→ 等待中...（最多35秒）</div>
+    <div class="imessage-bubble me" data-delay="2000">← 收到新消息！ret=0, msgs=[...]</div>
+    <div class="imessage-bubble them" data-delay="2800">→ 解析消息类型</div>
+    <div class="imessage-bubble them" data-delay="3400">→ 调用 agent.chat(request)</div>
+    <div class="imessage-bubble me" data-delay="4200">← Agent 返回响应</div>
+    <div class="imessage-bubble them" data-delay="4800">→ 调用 sendMessage 发送回复</div>
+    <div class="imessage-bubble system" data-delay="5400">继续下一轮长轮询...</div>
+  </div>
+
+  <div class="aha-card">
+    <div class="aha-icon">💡</div>
+    <div>
+      <h4>Aha! 为什么选长轮询？</h4>
+      <p>长轮询的优势在于<strong>无需维护持久连接</strong>。微信的 iLink 协议本身不是为 WebSocket 设计的，用 HTTP 长轮询更稳定。而且每次请求都是独立的，网络断开也不影响——下次重连时用 <code>get_updates_buf</code> 从上次位置继续。</p>
+    </div>
+  </div>
+
+  <div class="quiz" data-answer="A">
+    <div class="quiz-q"><span class="q-icon">❓</span>SDK 长轮询的默认超时时间是多少？</div>
+    <div class="quiz-options">
+      <div class="quiz-opt" data-val="A"><span class="opt-letter">A</span> 35 秒</div>
+      <div class="quiz-opt" data-val="B"><span class="opt-letter">B</span> 10 秒</div>
+      <div class="quiz-opt" data-val="C"><span class="opt-letter">C</span> 60 秒</div>
+      <div class="quiz-opt" data-val="D"><span class="opt-letter">D</span> 120 秒</div>
+    </div>
+    <div class="quiz-feedback"></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- MODULE 4 -->
+<section class="module" id="mod4">
+  <div class="module-num">MODULE 04</div>
+  <h2>消息类型与媒体处理</h2>
+  <p>微信不只是文字聊天工具。用户会发图片、语音、视频、文件。SDK 自动处理这些媒体文件的下载和解密。</p>
+
+  <h3>📋 支持的 6 种消息类型</h3>
+  <div class="type-grid">
+    <div class="type-card"><div class="type-icon">💬</div><div class="type-name">文本</div><div class="type-desc">直接读取 text 字段</div></div>
+    <div class="type-card"><div class="type-icon">🖼️</div><div class="type-name">图片</div><div class="type-desc">CDN下载+AES解密</div></div>
+    <div class="type-card"><div class="type-icon">🎤</div><div class="type-name">语音</div><div class="type-desc">SILK→WAV 自动转码</div></div>
+    <div class="type-card"><div class="type-icon">🎬</div><div class="type-name">视频</div><div class="type-desc">CDN下载+解密</div></div>
+    <div class="type-card"><div class="type-icon">📎</div><div class="type-name">文件</div><div class="type-desc">保留原始文件名</div></div>
+    <div class="type-card"><div class="type-icon">↩️</div><div class="type-name">引用</div><div class="type-desc">文本+被引用的媒体</div></div>
+  </div>
+
+  <h3>🔐 媒体解密流程</h3>
+  <div class="aes-flow" id="aesFlow">
+    <div class="flow-title">AES-128-ECB 解密流程</div>
+    <div class="aes-stages">
+      <div class="aes-stage" data-idx="0">📥 CDN URL</div>
+      <div class="aes-arrow">→</div>
+      <div class="aes-stage" data-idx="1">📄 下载加密数据</div>
+      <div class="aes-arrow">→</div>
+      <div class="aes-stage" data-idx="2">🔑 AES-128-ECB</div>
+      <div class="aes-arrow">→</div>
+      <div class="aes-stage" data-idx="3">📁 保存本地文件</div>
+      <div class="aes-arrow">→</div>
+      <div class="aes-stage" data-idx="4">🤖 传给 Agent</div>
+    </div>
+    <div style="text-align:center;margin-top:12px">
+      <button class="code-toggle" onclick="playAesFlow()" style="font-family:var(--font-body)">▶ 播放解密流程</button>
+    </div>
+  </div>
+
+  <div class="aha-card">
+    <div class="aha-icon">💡</div>
+    <div>
+      <h4>Aha! 为什么是 ECB 模式？</h4>
+      <p>微信媒体文件使用 AES-128-ECB 加密，这看起来不够安全（ECB 不使用 IV），但微信的设计考虑是：每个文件块独立加密，方便 CDN 分片传输和随机访问。解密密钥通过 <code>aeskey</code> 参数在 URL 中传递。</p>
+    </div>
+  </div>
+
+  <div class="quiz" data-answer="B">
+    <div class="quiz-q"><span class="q-icon">❓</span>收到微信语音消息后，SDK 会自动做什么？</div>
+    <div class="quiz-options">
+      <div class="quiz-opt" data-val="A"><span class="opt-letter">A</span> 直接发送给 Agent</div>
+      <div class="quiz-opt" data-val="B"><span class="opt-letter">B</span> 下载解密 + SILK→WAV 转码</div>
+      <div class="quiz-opt" data-val="C"><span class="opt-letter">C</span> 转为文字后发送</div>
+      <div class="quiz-opt" data-val="D"><span class="opt-letter">D</span> 丢弃（不支持语音）</div>
+    </div>
+    <div class="quiz-feedback"></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- MODULE 5 -->
+<section class="module" id="mod5">
+  <div class="module-num">MODULE 05</div>
+  <h2>发送回复</h2>
+  <p>Agent 处理完消息后返回 <code>ChatResponse</code>，SDK 负责把回复发送到微信。</p>
+
+  <h3>📤 两种回复方式</h3>
+  <div class="dual-code">
+    <div class="code-panel">
+      <div class="panel-label">文本回复</div>
+      <pre><span class="cm">// Agent 返回文本</span>
+<span class="kw">const</span> response = {
+  text: <span class="str">"这是 AI 的回复"</span>
+};
+
+<span class="cm">// SDK 自动将 Markdown 转纯文本</span>
+<span class="cm">// 然后调用 sendMessage API</span>
+<span class="kw">await</span> <span class="fn">sendMessageWeixin</span>({
+  to: userId,
+  text: <span class="fn">markdownToPlainText</span>(response.text),
+});</pre>
+    </div>
+    <div class="code-panel">
+      <div class="panel-label">媒体回复</div>
+      <pre><span class="cm">// Agent 返回图片</span>
+<span class="kw">const</span> response = {
+  media: {
+    type: <span class="str">"image"</span>,
+    url: <span class="str">"/path/to/img.png"</span>
+  }
+};
+
+<span class="cm">// 本地文件→CDN上传→发送</span>
+<span class="kw">await</span> <span class="fn">sendWeixinMediaFile</span>({
+  filePath: response.media.url,
+  to: userId,
+  cdnBaseUrl: cdnBaseUrl,
+});</pre>
+    </div>
+  </div>
+
+  <h3>⌨️ 输入中状态</h3>
+  <p>在 Agent 处理消息期间，SDK 会周期性发送"输入中"状态，让用户知道 AI 正在思考。</p>
+  <div class="card">
+    <p>→ 调用 <code>sendTyping(TYPING)</code> 开始显示</p>
+    <p>→ 每 10 秒刷新一次 typing 状态</p>
+    <p>→ Agent 返回后调用 <code>sendTyping(CANCEL)</code> 取消</p>
+  </div>
+
+  <div class="aha-card">
+    <div class="aha-icon">💡</div>
+    <div>
+      <h4>Aha! Markdown 自动转换</h4>
+      <p>微信不支持 Markdown 格式，所以 SDK 会自动把 <code>**粗体**</code>、<code>`代码`</code> 等 Markdown 语法转为纯文本。这意味着你的 Agent 可以正常用 Markdown 格式化输出，SDK 帮你处理兼容性。</p>
+    </div>
+  </div>
+
+  <div class="quiz" data-answer="C">
+    <div class="quiz-q"><span class="q-icon">❓</span>Agent 返回的 Markdown 文本会怎么处理？</div>
+    <div class="quiz-options">
+      <div class="quiz-opt" data-val="A"><span class="opt-letter">A</span> 直接发送（微信支持 Markdown）</div>
+      <div class="quiz-opt" data-val="B"><span class="opt-letter">B</span> 转为 HTML 后发送</div>
+      <div class="quiz-opt" data-val="C"><span class="opt-letter">C</span> 自动转为纯文本</div>
+      <div class="quiz-opt" data-val="D"><span class="opt-letter">D</span> 报错（不支持 Markdown）</div>
+    </div>
+    <div class="quiz-feedback"></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- MODULE 6 -->
+<section class="module" id="mod6">
+  <div class="module-num">MODULE 06</div>
+  <h2>会话管理与容错</h2>
+  <p>网络会断，服务器会重启。SDK 内置了多重容错机制确保稳定运行。</p>
+
+  <h3>🛡️ 三重保障</h3>
+  <div class="card">
+    <p><strong>1. 断点续传</strong> — <code>get_updates_buf</code> 持久化到 <code>~/.openclaw/</code>，重启后从上次位置继续，不会漏消息</p>
+    <p><strong>2. 会话过期恢复</strong> — errcode -14 触发 1 小时冷却后自动重连，无需手动干预</p>
+    <p><strong>3. 失败退避</strong> — 连续 3 次失败后等待 30 秒，避免高频请求被封</p>
+  </div>
+
+  <h3>📊 容错流程图</h3>
+  <div class="flow-container" id="flow2">
+    <div class="flow-title">错误处理决策树</div>
+    <div class="flow-steps" style="flex-direction:column;align-items:stretch;max-width:400px;margin:0 auto">
+      <div class="flow-node" data-step="0" style="flex-direction:row;justify-content:center;gap:12px"><div class="icon">📡</div><div class="label">收到 API 错误</div></div>
+      <div class="flow-arrow" data-step="0" style="transform:rotate(90deg)">↓</div>
+      <div class="flow-node" data-step="1" style="flex-direction:row;justify-content:center;gap:12px"><div class="icon">❓</div><div class="label">errcode = -14 ?</div></div>
+      <div class="flow-arrow" data-step="1" style="transform:rotate(90deg)">↓</div>
+      <div class="flow-node" data-step="2" style="flex-direction:row;justify-content:center;gap:12px"><div class="icon">⏸️</div><div class="label">暂停 1 小时 → 自动重连</div></div>
+    </div>
+    <div class="flow-desc" id="flow2-desc">连续失败 → 30秒退避 → 继续重试</div>
+    <div style="text-align:center;margin-top:12px">
+      <button class="code-toggle" onclick="playFlow('flow2',3)" style="font-family:var(--font-body)">▶ 播放</button>
+    </div>
+  </div>
+
+  <div class="aha-card">
+    <div class="aha-icon">💡</div>
+    <div>
+      <h4>Aha! 为什么 errcode -14 要冷却 1 小时？</h4>
+      <p>errcode -14 表示微信会话已过期。这不是临时错误，重新请求只会被拒绝。SDK 选择等待 1 小时让微信服务端清理旧会话，然后自动恢复。这段时间你应该重新执行 <code>login()</code> 刷新 token。</p>
+    </div>
+  </div>
+
+  <div class="quiz" data-answer="A">
+    <div class="quiz-q"><span class="q-icon">❓</span>SDK 连续失败 3 次后会怎么做？</div>
+    <div class="quiz-options">
+      <div class="quiz-opt" data-val="A"><span class="opt-letter">A</span> 等待 30 秒后继续</div>
+      <div class="quiz-opt" data-val="B"><span class="opt-letter">B</span> 立即退出进程</div>
+      <div class="quiz-opt" data-val="C"><span class="opt-letter">C</span> 等待 1 小时</div>
+      <div class="quiz-opt" data-val="D"><span class="opt-letter">D</span> 自动重新登录</div>
+    </div>
+    <div class="quiz-feedback"></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- MODULE 7 -->
+<section class="module" id="mod7">
+  <div class="module-num">MODULE 07</div>
+  <h2>ACP 协议适配</h2>
+  <p><span class="tooltip" data-tip="ACP (Agent Client Protocol): 一个开放的 Agent 通信协议，通过 JSON-RPC over stdio 让不同 Agent 框架互联互通">ACP</span> 是一个开放的 Agent 通信协议。如果你已有兼容 ACP 的 Agent（如 Claude Code、Codex），一行命令就能接入微信。</p>
+
+  <h3>🚀 一行命令接入</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">bash</span></div>
+    <div class="code-content"><pre><span class="cm"># 接入 Claude Code</span>
+npx weixin-acp claude-code
+
+<span class="cm"># 接入 Codex</span>
+npx weixin-acp codex
+
+<span class="cm"># 接入任意 ACP Agent</span>
+npx weixin-acp start -- kimi acp</pre></div>
+  </div>
+
+  <h3>🔄 ACP 通信架构</h3>
+  <div class="flow-container" id="flow3">
+    <div class="flow-title">ACP 通信流程</div>
+    <div class="flow-steps">
+      <div class="flow-node" data-step="0"><div class="icon">💬</div><div class="label">微信用户</div><div class="sub">发消息</div></div>
+      <div class="flow-arrow" data-step="0">→</div>
+      <div class="flow-node" data-step="1"><div class="icon">📦</div><div class="label">weixin-acp</div><div class="sub">接收+转换</div></div>
+      <div class="flow-arrow" data-step="1">→</div>
+      <div class="flow-node" data-step="2"><div class="icon">🔧</div><div class="label">JSON-RPC</div><div class="sub">over stdio</div></div>
+      <div class="flow-arrow" data-step="2">→</div>
+      <div class="flow-node" data-step="3"><div class="icon">🤖</div><div class="label">Claude Code</div><div class="sub">子进程</div></div>
+    </div>
+    <div class="flow-desc" id="flow3-desc">weixin-acp 作为中间层，将微信消息转为 ACP 协议格式</div>
+    <div style="text-align:center;margin-top:12px">
+      <button class="code-toggle" onclick="playFlow('flow3',4)" style="font-family:var(--font-body)">▶ 播放</button>
+    </div>
+  </div>
+
+  <h3>🏗️ 项目完整架构</h3>
+  <div class="arch-diagram">
+    <div class="arch-tree">
+<span class="folder">weixin-agent-sdk/</span>
+├── <span class="folder">packages/sdk/</span>          <span class="desc">← 核心桥接 SDK</span>
+│   └── <span class="folder">src/</span>
+│       ├── <span class="file">bot.ts</span>              <span class="desc">← login() / start() 入口</span>
+│       ├── <span class="file">api/api.ts</span>          <span class="desc">← 微信 API 封装</span>
+│       ├── <span class="file">monitor/monitor.ts</span>  <span class="desc">← 长轮询主循环</span>
+│       ├── <span class="file">messaging/</span>         <span class="desc">← 消息收发处理</span>
+│       ├── <span class="file">cdn/</span>               <span class="desc">← CDN 上传下载+AES解密</span>
+│       ├── <span class="file">media/</span>             <span class="desc">← 媒体转码（SILK→WAV）</span>
+│       └── <span class="file">auth/</span>              <span class="desc">← 登录+账号管理</span>
+├── <span class="folder">packages/weixin-acp/</span>   <span class="desc">← ACP 协议适配器</span>
+│   └── <span class="folder">src/</span>
+│       ├── <span class="file">acp-connection.ts</span>  <span class="desc">← JSON-RPC over stdio</span>
+│       └── <span class="file">acp-agent.ts</span>      <span class="desc">← ACP→Agent 接口转换</span>
+└── <span class="folder">packages/example-openai/</span><span class="desc">← OpenAI Agent 示例</span>
+    </div>
+  </div>
+
+  <div class="aha-card">
+    <div class="aha-icon">💡</div>
+    <div>
+      <h4>Aha! ACP 的意义</h4>
+      <p>ACP 让你不用为每个 AI Agent 写适配代码。只要 Agent 支持 ACP 协议，<code>weixin-acp</code> 就能自动桥接。这就像一个<strong>通用插头转换器</strong>——不管你的 AI 是什么品牌，插上就能用。</p>
+    </div>
+  </div>
+
+  <div class="quiz" data-answer="B">
+    <div class="quiz-q"><span class="q-icon">❓</span>weixin-acp 与 ACP Agent 之间用什么方式通信？</div>
+    <div class="quiz-options">
+      <div class="quiz-opt" data-val="A"><span class="opt-letter">A</span> HTTP REST API</div>
+      <div class="quiz-opt" data-val="B"><span class="opt-letter">B</span> JSON-RPC over stdio</div>
+      <div class="quiz-opt" data-val="C"><span class="opt-letter">C</span> WebSocket</div>
+      <div class="quiz-opt" data-val="D"><span class="opt-letter">D</span> gRPC</div>
+    </div>
+    <div class="quiz-feedback"></div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>weixin-agent-sdk 交互式教程</p>
+  <p style="margin-top:8px">由 CodeCourses 生成 · <a href="https://github.com/wong2/weixin-agent-sdk" target="_blank">GitHub</a></p>
+</footer>
+
+<script>
+(function(){
+  // === Progress bar ===
+  const bar = document.getElementById('progress-bar');
+  const modules = document.querySelectorAll('.module');
+  const nav = document.getElementById('module-nav');
+  const pills = nav.querySelectorAll('.nav-pill');
+
+  function updateProgress() {
+    const h = document.documentElement.scrollHeight - window.innerHeight;
+    const p = h > 0 ? window.scrollY / h : 0;
+    bar.style.width = (p * 100) + '%';
+    nav.classList.toggle('visible', window.scrollY > 400);
+    modules.forEach((m, i) => {
+      const rect = m.getBoundingClientRect();
+      m.classList.toggle('visible', rect.top < window.innerHeight * 0.75);
+      if (rect.top < window.innerHeight * 0.5 && rect.bottom > 0) {
+        pills.forEach(p => p.classList.remove('active'));
+        pills[i]?.classList.add('active');
+      }
+    });
+  }
+  window.addEventListener('scroll', updateProgress, { passive: true });
+  pills.forEach(p => p.addEventListener('click', () => {
+    const target = document.getElementById(p.dataset.target);
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }));
+  setTimeout(updateProgress, 300);
+
+  // === iMessage animations ===
+  document.querySelectorAll('.imessage').forEach(container => {
+    const bubbles = container.querySelectorAll('.imessage-bubble');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          bubbles.forEach(b => {
+            const delay = parseInt(b.dataset.delay) || 0;
+            setTimeout(() => b.classList.add('show'), delay);
+          });
+          observer.unobserve(container);
+        }
+      });
+    }, { threshold: 0.3 });
+    observer.observe(container);
+  });
+
+  // === Flow animation ===
+  window.playFlow = function(id, steps) {
+    const container = document.getElementById(id);
+    if (!container) return;
+    const nodes = container.querySelectorAll('.flow-node');
+    const arrows = container.querySelectorAll('.flow-arrow');
+    const desc = document.getElementById(id + '-desc');
+    nodes.forEach(n => n.classList.remove('active'));
+    arrows.forEach(a => a.classList.remove('active'));
+    let step = 0;
+    const descTexts = [];
+    container.querySelectorAll('.flow-node .label').forEach(n => descTexts.push(n.textContent));
+    function next() {
+      if (step < steps) {
+        nodes[step]?.classList.add('active');
+        if (step > 0) arrows[step - 1]?.classList.add('active');
+        if (desc) desc.textContent = descTexts[step] + ' → ' + (descTexts[step + 1] || '完成');
+        step++;
+        setTimeout(next, 800);
+      } else {
+        if (desc) desc.textContent = '✅ 流程完成';
+        setTimeout(() => {
+          nodes.forEach(n => n.classList.remove('active'));
+          arrows.forEach(a => a.classList.remove('active'));
+          if (desc) desc.textContent = '';
+        }, 2000);
+      }
+    }
+    next();
+  };
+
+  // === AES flow ===
+  window.playAesFlow = function() {
+    const stages = document.querySelectorAll('#aesFlow .aes-stage');
+    stages.forEach(s => s.classList.remove('active'));
+    let i = 0;
+    function next() {
+      if (i < stages.length) {
+        stages[i].classList.add('active');
+        i++;
+        setTimeout(next, 600);
+      } else {
+        setTimeout(() => stages.forEach(s => s.classList.remove('active')), 1500);
+      }
+    }
+    next();
+  };
+
+  // === Quizzes ===
+  document.querySelectorAll('.quiz').forEach(quiz => {
+    const answer = quiz.dataset.answer;
+    const opts = quiz.querySelectorAll('.quiz-opt');
+    const feedback = quiz.querySelector('.quiz-feedback');
+    opts.forEach(opt => {
+      opt.addEventListener('click', () => {
+        opts.forEach(o => { o.classList.remove('selected', 'correct-answer', 'wrong-answer'); o.style.pointerEvents = 'none'; });
+        opt.classList.add('selected');
+        const val = opt.dataset.val;
+        if (val === answer) {
+          opt.classList.add('correct-answer');
+          quiz.classList.add('correct');
+          feedback.className = 'quiz-feedback show success';
+          feedback.textContent = '✅ 正确！' + (val === 'A' ? '长轮询让 SDK 无需维护持久连接，网络断开也能自动恢复。' : val === 'B' ? 'SILK 是微信专用的语音格式，SDK 自动转为通用的 WAV 格式。' : val === 'C' ? 'chat() 是整个 SDK 的核心——只要实现这一个方法，就能接入微信。' : 'JSON-RPC over stdio 是 ACP 协议的标准通信方式，通过子进程的标准输入输出传递消息。');
+        } else {
+          opt.classList.add('wrong-answer');
+          quiz.classList.add('wrong');
+          feedback.className = 'quiz-feedback show error';
+          feedback.textContent = '❌ 不太对。正确答案是 ' + answer + '。';
+        }
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

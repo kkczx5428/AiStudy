@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🏗️ Tau 深度课程 — 全栈 Serverless 平台架构解析</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400;1,9..40,500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--cb:#FAF7F2;--cw:#F5F0E8;--cc:#1E1E2E;--ct:#2C2A28;--cs:#6B6560;--cm:#9E9790;--bd:#E5DFD6;--bl:#EEEBE5;--sf:#FFF;--sw:#FDF9F3;--ac:#E85D3A;--ah:#D04E2D;--al:#FDEEE9;--am:#E8836C;--ok:#2D8B55;--ol:#E8F5EE;--er:#C93B3B;--el:#FDE8E8;--in:#2A7B9B;--il:#E4F2F7;--a1:#E85D3A;--a2:#2A7B9B;--a3:#7B6DAA;--a4:#D4A843;--a5:#2D8B55;--a6:#C93B3B;--a7:#3B8FC9;--fd:'Bricolage Grotesque',Georgia,serif;--fb:'DM Sans',-apple-system,sans-serif;--fm:'JetBrains Mono','Fira Code',Consolas,monospace}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-snap-type:y proximity;scroll-behavior:smooth}
+body{font-family:var(--fb);color:var(--ct);background:var(--cb);background-image:radial-gradient(ellipse at 20% 50%,rgba(232,93,58,.03) 0%,transparent 50%);line-height:1.6;font-size:1rem;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:var(--fd);line-height:1.15}
+pre,code{white-space:pre-wrap;word-break:break-word;overflow-x:hidden}
+pre::-webkit-scrollbar,.tc::-webkit-scrollbar{display:none}
+a{color:var(--ac);text-decoration:none}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--bd);border-radius:9999px}
+
+.nav{position:fixed;top:0;left:0;right:0;z-index:1000;height:50px;background:rgba(250,247,242,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--bl);display:flex;align-items:center;padding:0 1.5rem}
+.pb{position:absolute;top:0;left:0;height:3px;background:var(--ac);width:0%;transition:width .1s linear}
+.ni{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:1200px;margin:0 auto}
+.nt{font-family:var(--fd);font-weight:700;font-size:1.125rem;color:var(--ct)}.nt em{color:var(--ac);font-style:normal}
+.nd{display:flex;gap:.5rem}
+.dot{width:10px;height:10px;border-radius:50%;border:2px solid var(--cm);background:transparent;cursor:pointer;transition:all .3s cubic-bezier(.16,1,.3,1);padding:0;position:relative}
+.dot:hover{border-color:var(--am)}.dot.on{border-color:var(--ac);background:var(--ac);box-shadow:0 0 0 3px rgba(232,93,58,.2)}.dot.vis{background:var(--ac);border-color:var(--ac)}
+.dot::after{content:attr(data-tip);position:absolute;bottom:-24px;left:50%;transform:translateX(-50%);background:var(--cc);color:#CDD6F4;font-size:.7rem;padding:2px 6px;border-radius:6px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s}.dot:hover::after{opacity:1}
+
+.mod{min-height:100vh;scroll-snap-align:start;padding:4rem 1.5rem;padding-top:calc(50px + 3rem)}
+.mc{max-width:800px;margin:0 auto}
+.mh{margin-bottom:3rem}
+.mn{display:block;font-family:var(--fd);font-size:3.75rem;font-weight:800;color:rgba(232,93,58,.12);line-height:1;margin-bottom:.5rem}
+.mt{font-size:2.25rem;font-weight:700;color:var(--ct);margin-bottom:.75rem}
+.ms{font-size:1.125rem;color:var(--cs);font-weight:400;max-width:600px}
+.sc{margin-bottom:4rem;padding-bottom:2rem;border-bottom:1px solid var(--bl)}.sc:last-child{border-bottom:none}
+.sh{font-size:1.5rem;font-weight:600;margin-bottom:1.5rem;color:var(--ct)}
+.sc p{margin-bottom:1rem;color:var(--cs)}
+.ai{opacity:0;transform:translateY(20px);transition:opacity .5s cubic-bezier(.16,1,.3,1),transform .5s cubic-bezier(.16,1,.3,1)}.ai.v{opacity:1;transform:translateY(0)}
+.stg>.ai{transition-delay:calc(var(--i,0)*120ms)}
+
+.ck{color:#CBA6F7}.cs{color:#A6E3A1}.cf{color:#89B4FA}.cc{color:#6C7086}.cn{color:#FAB387}.cp{color:#F9E2AF}.co{color:#94E2D5}.ct2{color:#89DCEB}
+
+.tb{display:grid;grid-template-columns:1fr 1fr;gap:0;border-radius:12px;overflow:hidden;box-shadow:0 4px 12px rgba(44,42,40,.08);margin:2rem 0}
+.tc{background:var(--cc);color:#CDD6F4;padding:1.5rem;font-family:var(--fm);font-size:.875rem;line-height:1.7;position:relative;overflow:hidden}
+.tc pre,.tc code{white-space:pre-wrap;word-break:break-word;overflow-x:hidden}
+.te{background:var(--sw);padding:1.5rem;font-size:.875rem;line-height:1.7;border-left:3px solid var(--ac);position:relative}
+.tl{position:absolute;top:.5rem;right:.75rem;font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;opacity:.5;color:#6C7086}
+.te .tl{color:var(--cm)}
+.eli{padding:.25rem 0;border-bottom:1px solid rgba(0,0,0,.04)}.eli:last-child{border-bottom:none}
+@media(max-width:768px){.tb{grid-template-columns:1fr}.te{border-left:none;border-top:3px solid var(--ac)}}
+
+.pcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin:2rem 0}
+.pc{background:var(--sf);border-radius:12px;padding:1.5rem;box-shadow:0 1px 2px rgba(44,42,40,.05);transition:transform .3s cubic-bezier(.16,1,.3,1),box-shadow .3s}.pc:hover{transform:translateY(-4px);box-shadow:0 4px 12px rgba(44,42,40,.08)}
+.pi{width:44px;height:44px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin-bottom:.75rem}
+.pt{font-size:1rem;font-weight:600;margin-bottom:.5rem}.pd{font-size:.875rem;color:var(--cs);line-height:1.6}
+
+.co{display:flex;gap:1rem;padding:1.25rem 1.5rem;border-radius:12px;margin:2rem 0;border-left:4px solid var(--ac)}
+.coa{background:var(--al);border-color:var(--ac)}.coi{background:var(--il);border-color:var(--in)}.cow{background:var(--el);border-color:var(--er)}
+.coi2{font-size:1.4rem;flex-shrink:0}.cot{font-weight:600;margin-bottom:.25rem;font-size:.875rem}.coc p{font-size:.875rem;margin:0;color:var(--cs)}
+
+.cw{background:var(--sf);border-radius:16px;box-shadow:0 4px 12px rgba(44,42,40,.08);overflow:hidden;margin:2rem 0;max-width:560px}
+.cms{padding:1.5rem;min-height:320px;max-height:420px;overflow-y:auto;display:flex;flex-direction:column;gap:.75rem}
+.cmsg{display:none;align-items:flex-start;gap:.75rem;animation:fsu .3s cubic-bezier(.16,1,.3,1)}
+@keyframes fsu{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.cav{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:#fff;flex-shrink:0}
+.cbb{background:var(--cw);border-radius:0 12px 12px 12px;padding:.75rem 1rem;max-width:80%}
+.csn{font-size:.7rem;font-weight:600;display:block;margin-bottom:2px}.cbb p{font-size:.875rem;margin:0;color:var(--ct);line-height:1.3}
+.cty{display:none;align-items:center;gap:.75rem;padding:1rem 1.5rem}.ctd{display:flex;gap:4px}
+.td{width:8px;height:8px;border-radius:50%;background:var(--cm);animation:tb 1.4s infinite}
+.td:nth-child(2){animation-delay:.2s}.td:nth-child(3){animation-delay:.4s}
+@keyframes tb{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+.cct{display:flex;align-items:center;gap:.75rem;padding:1rem 1.5rem;border-top:1px solid var(--bl);background:var(--sw)}
+.cct button{padding:.5rem 1rem;border:2px solid var(--ac);background:transparent;color:var(--ac);border-radius:8px;font-size:.875rem;font-weight:600;cursor:pointer;transition:all .15s}.cct button:hover{background:var(--ac);color:#fff}.cct button:disabled{opacity:.4;cursor:not-allowed}
+.ccp{font-size:.7rem;color:var(--cm);margin-left:auto}
+
+.fa{background:var(--sf);border-radius:16px;box-shadow:0 4px 12px rgba(44,42,40,.08);padding:2rem;margin:2rem 0}
+.fas{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:2rem;flex-wrap:wrap}
+.far{display:flex;flex-direction:column;align-items:center;gap:.5rem;padding:1rem 1.25rem;border-radius:12px;border:2px solid var(--bd);transition:all .3s cubic-bezier(.16,1,.3,1);min-width:100px}
+.far.on{border-color:var(--ac);box-shadow:0 0 0 3px rgba(232,93,58,.2),0 0 20px rgba(232,93,58,.1);transform:scale(1.05)}
+.fai{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.2rem;font-weight:700;color:#fff}
+.far span{font-size:.875rem;font-weight:600}
+.fsl{text-align:center;font-size:.875rem;color:var(--cs);min-height:40px;display:flex;align-items:center;justify-content:center;padding:.75rem;background:var(--cw);border-radius:8px;margin:1rem 0}
+.fc{display:flex;align-items:center;gap:.75rem;margin-top:1.5rem}
+.fc button{padding:.5rem 1rem;border:2px solid var(--ac);background:transparent;color:var(--ac);border-radius:8px;font-size:.875rem;font-weight:600;cursor:pointer;transition:all .15s}.fc button:hover{background:var(--ac);color:#fff}.fc button:disabled{opacity:.4;cursor:not-allowed}
+.fp{font-size:.7rem;color:var(--cm);margin-left:auto}
+
+.qc{margin:2rem 0}.qb{margin-bottom:1.5rem}
+.qq{font-size:1rem;font-weight:600;margin-bottom:1rem;color:var(--ct)}
+.qo{display:flex;flex-direction:column;gap:.5rem}
+.qob{display:flex;align-items:center;gap:.75rem;padding:.75rem 1rem;border:2px solid var(--bd);border-radius:8px;background:var(--sf);cursor:pointer;width:100%;text-align:left;font-size:.875rem;font-family:var(--fb);color:var(--ct);transition:border-color .15s,background .15s}
+.qob:hover{border-color:var(--am)}.qob.sel{border-color:var(--ac);background:var(--al)}.qob.ok{border-color:var(--ok);background:var(--ol)}.qob.no{border-color:var(--er);background:var(--el)}
+.qrd{width:18px;height:18px;border-radius:50%;border:2px solid var(--bd);transition:all .15s;flex-shrink:0}
+.qob.sel .qrd{border-color:var(--ac);background:var(--ac);box-shadow:inset 0 0 0 3px #fff}
+.qob.ok .qrd{border-color:var(--ok);background:var(--ok);box-shadow:inset 0 0 0 3px #fff}
+.qf{max-height:0;overflow:hidden;opacity:0;transition:max-height .3s,opacity .3s,padding .3s;border-radius:8px;font-size:.875rem}
+.qf.sh{max-height:200px;opacity:1;padding:.75rem;margin-top:.5rem}
+.qf.ok2{background:var(--ol);color:var(--ok)}.qf.no2{background:var(--el);color:var(--er)}.qf.wn{background:var(--al);color:var(--ac)}
+.qcb,.qrb{padding:.75rem 1.5rem;border:none;border-radius:8px;font-size:.875rem;font-weight:600;cursor:pointer;transition:all .15s;margin-right:.75rem}
+.qcb{background:var(--ac);color:#fff}.qcb:hover{background:var(--ah)}.qrb{background:var(--cw);color:var(--cs);border:1px solid var(--bd)}.qrb:hover{border-color:var(--am)}
+.scb{background:var(--cw);border-radius:12px;padding:1.25rem 1.5rem;margin-bottom:1.5rem;border-left:4px solid var(--in)}
+.scl{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--in);font-weight:700;margin-bottom:.5rem}.scb p{font-size:.875rem;color:var(--ct);margin:0}
+
+.ft{font-family:var(--fm);font-size:.875rem;margin:1.5rem 0}
+.ff,.fif{padding:.5rem .75rem;border-left:2px solid var(--bl);margin-left:1rem}.ff.op{border-left-color:var(--ac)}
+.ff>.fn{color:var(--ac);font-weight:600}.fif>.fn{color:var(--ct)}
+.fn::before{content:'';margin-right:.5rem}.ff>.fn::before{content:'📁'}.fif>.fn::before{content:'📄'}
+.fd{color:var(--cs);font-family:var(--fb);margin-left:.5rem;font-size:.7rem}.fch{margin-left:1rem}
+
+.ir{display:flex;flex-direction:column;gap:1rem;margin:1.5rem 0}
+.iro{display:flex;align-items:center;gap:1rem;padding:1rem;background:var(--sf);border-radius:12px;box-shadow:0 1px 2px rgba(44,42,40,.05)}
+.iro strong{font-size:1rem;display:block;margin-bottom:2px}.iro p{margin:0;color:var(--cs);font-size:.875rem}
+.ic{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.25rem;flex-shrink:0}
+
+.scs{display:flex;flex-direction:column;gap:.75rem;margin:1.5rem 0}
+.sca{display:flex;align-items:flex-start;gap:1rem;padding:1rem 1.25rem;background:var(--sf);border-radius:12px;border-left:3px solid var(--ac);box-shadow:0 1px 2px rgba(44,42,40,.05)}
+.scn{width:32px;height:32px;border-radius:50%;background:var(--ac);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-family:var(--fd);flex-shrink:0}
+.scb2 strong{font-size:.875rem}.scb2 p{margin:.25rem 0 0;color:var(--cs);font-size:.875rem}
+
+.fss{display:flex;align-items:center;gap:.75rem;margin:2rem 0;flex-wrap:wrap;justify-content:center}
+.fst{display:flex;flex-direction:column;align-items:center;gap:.5rem;padding:.75rem;background:var(--sf);border-radius:12px;box-shadow:0 1px 2px rgba(44,42,40,.05);text-align:center;min-width:120px}
+.fsn{width:28px;height:28px;border-radius:50%;background:var(--ac);color:#fff;font-weight:700;font-size:.7rem;display:flex;align-items:center;justify-content:center}
+.fst p{font-size:.7rem;color:var(--cs);margin:0}.fsa{font-size:1.25rem;color:var(--cm);font-weight:700}
+
+.tm{border-bottom:1.5px dashed var(--am);cursor:pointer;position:relative}.tm:hover,.tm.act{border-bottom-color:var(--ac);color:var(--ac)}
+.ttp{position:fixed;background:var(--cc);color:#CDD6F4;padding:.75rem 1rem;border-radius:8px;font-size:.875rem;font-family:var(--fb);line-height:1.6;width:max(200px,min(320px,80vw));box-shadow:0 8px 24px rgba(44,42,40,.1);pointer-events:none;opacity:0;transition:opacity .15s;z-index:10000}
+.ttp::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:6px solid transparent;border-top-color:var(--cc)}
+.ttp.vis{opacity:1}.ttp.flip::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:var(--cc)}
+
+.bl{display:flex;flex-direction:column;gap:.5rem;margin:1.5rem 0}
+.bli{display:flex;align-items:center;gap:1rem;padding:.75rem 1rem;border:1px solid var(--bl);border-radius:8px}
+.blc{font-family:var(--fm);font-size:.875rem;background:var(--cc);color:#CBA6F7;padding:.25rem .75rem;border-radius:8px;white-space:nowrap}
+.bld{font-size:.875rem;color:var(--cs)}
+
+.hm{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:100vh;padding:4rem 1.5rem;background:var(--cb)}
+.he{font-size:4rem;margin-bottom:1.5rem}.ht{font-size:3rem;font-weight:800;line-height:1.15;margin-bottom:1rem}.ht em{color:var(--ac);font-style:normal}
+.hst{font-size:1.25rem;color:var(--cs);max-width:600px;margin-bottom:2rem}
+.hme{display:flex;gap:1.5rem;flex-wrap:wrap;justify-content:center}
+.hmi{display:flex;align-items:center;gap:.5rem;font-size:.875rem;color:var(--cm)}.hmi strong{color:var(--ct)}
+.hsh{margin-top:3rem;font-size:.875rem;color:var(--cm);animation:gb 2s ease-in-out infinite}
+@keyframes gb{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
+
+@media(max-width:768px){.mt{font-size:1.875rem}.ht{font-size:1.875rem}.mn{font-size:3rem}.pcs{grid-template-columns:1fr 1fr}.fss{flex-direction:column}.fsa{transform:rotate(90deg)}.dot{width:8px;height:8px}.fas{gap:.5rem}.far{padding:.75rem;min-width:80px}}
+@media(max-width:480px){.mt{font-size:1.5rem}.mn{font-size:2.25rem}.mod{padding:2rem 1rem}.pcs{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav class="nav"><div class="pb"></div><div class="ni">
+<span class="nt"><em>🏗️</em> Tau 架构课</span>
+<div class="nd">
+<button class="dot" data-target="module-hero" data-tip="简介"></button>
+<button class="dot" data-target="module-1" data-tip="什么是 Tau"></button>
+<button class="dot" data-target="module-2" data-tip="服务团队"></button>
+<button class="dot" data-target="module-3" data-tip="构建流水线"></button>
+<button class="dot" data-target="module-4" data-tip="执行引擎"></button>
+<button class="dot" data-target="module-5" data-tip="网络通信"></button>
+<button class="dot" data-target="module-6" data-tip="问题排查"></button>
+</div></div></nav>
+
+<!-- HERO -->
+<section class="hm" id="module-hero"><div class="ai">
+<div class="he">🏗️</div>
+<h1 class="ht">深入 <em>Tau</em> 的内部世界</h1>
+<p class="hst">一个用 Go 构建的全栈 Serverless 平台 — 5K Stars，基于 WebAssembly 和 P2P 网络，完全自托管。今天我们从零拆解它。</p>
+<div class="hme">
+<div class="hmi">⭐ <strong>4,997</strong> Stars</div>
+<div class="hmi">📝 <strong>Go</strong> 语言</div>
+<div class="hmi">🔥 <strong>高级</strong> 难度</div>
+<div class="hmi">🧩 <strong>8</strong> 个核心服务</div>
+</div>
+<p class="hsh">↓ 向下滚动开始学习</p>
+</div></section>
+
+<!-- MODULE 1: What is Tau -->
+<section class="mod" id="module-1" style="background:var(--cb)">
+<div class="mc">
+<header class="mh ai"><span class="mn">01</span><h1 class="mt">什么是 Tau — 从用户视角到代码入口</h1><p class="ms">先搞清楚这个东西是干什么的，再看它是怎么被写出来的。就像先看电影，再看幕后花絮。</p></header>
+
+<div class="sc ai">
+<h2 class="sh">Tau 做了什么？</h2>
+<p>想象你想做一个网站。通常你需要买服务器、配域名、装 Nginx、写部署脚本、操心扩容……Tau 说：不用了。你只需要 <span class="tm" data-def="Git 是一个版本控制系统——可以理解为代码的「时光机」，每次修改都会留下记录，随时可以回退。开发者用 Git 来管理代码的每一次变更。">Git</span> push 你的代码，Tau 自动搞定剩下的一切。</p>
+<div class="pcs stg">
+<div class="pc ai" style="border-top:3px solid var(--a1)"><div class="pi" style="background:var(--a1)">🚀</div><h4 class="pt">自动部署</h4><p class="pd">Push 代码到 Git，Tau 自动检测、构建、部署。类似 Vercel 的体验，但完全自托管。</p></div>
+<div class="pc ai" style="border-top:3px solid var(--a2)"><div class="pi" style="background:var(--a2)">⚡</div><h4 class="pt">Serverless 函数</h4><p class="pd">写一段小函数处理 API 请求，不用管服务器。Tau 用 WebAssembly 来运行你的代码。</p></div>
+<div class="pc ai" style="border-top:3px solid var(--a3)"><div class="pi" style="background:var(--a3)">🗄️</div><h4 class="pt">内置数据库</h4><p class="pd">KV 存储、对象存储、消息队列——常见的后端需求都自带了，不用外接。</p></div>
+<div class="pc ai" style="border-top:3px solid var(--a4)"><div class="pi" style="background:var(--a4)">🌐</div><h4 class="pt">P2P 网络</h4><p class="pd">节点之间用 <span class="tm" data-def="P2P（Peer-to-Peer）是一种网络架构，每个参与者既是客户端也是服务器。就像微信群里每个人都可以发消息，不依赖一个中心服务器。">P2P</span> 通信，去中心化、可扩展、没有单点故障。</p></div>
+</div></div>
+
+<div class="sc ai">
+<h2 class="sh">代码从哪里开始？</h2>
+<p>每个 Go 项目都有一个 <span class="tm" data-def="Entry Point 是程序启动时执行的第一段代码。就像一本书的目录——程序从这里开始翻。">入口点</span>。Tau 的入口只有 12 行，但它做了一个关键的事：把控制权交给命令行工具库。</p>
+<div class="tb ai">
+<div class="tc"><span class="tl">CODE</span><pre><code><span class="ck">package</span> main
+
+<span class="ck">import</span> (
+    <span class="cs">"log"</span>
+    <span class="cs">"os"</span>
+
+    cli <span class="cs">"github.com/taubyte/tau/cli/app"</span>
+)
+
+<span class="ck">func</span> <span class="cf">main</span>() {
+    <span class="ck">if</span> err := cli.<span class="cf">Run</span>(os.Args...); err != <span class="ck">nil</span> {
+        log.<span class="cf">Fatal</span>(err)
+    }
+}</code></pre></div>
+<div class="te"><span class="tl">PLAIN ENGLISH</span><div class="eli"><p>声明这是一个独立的可执行程序（不是库）</p></div><div class="eli"><p>引入两个工具：log 用来打印错误信息，os 用来读取命令行参数</p></div><div class="eli"><p>引入 Tau 自己的命令行处理模块（cli/app）</p></div><div class="eli"><p>程序从这里开始执行</p></div><div class="eli"><p>把用户在终端输入的命令交给 cli 处理</p></div><div class="eli"><p>如果处理过程中出错，打印错误并退出程序</p></div></div>
+</div>
+<div class="co coa ai"><div class="coi2">💡</div><div class="coc"><strong class="cot">入口的哲学</strong><p>好的入口点像机场航站楼——它不负责飞行，但负责把你送到正确的登机口。Tau 的 main.go 就是一个航站楼：只做一件事——读取你的命令，然后转交给正确的子命令。</p></div></div>
+</div>
+
+<div class="sc ai">
+<h2 class="sh">项目骨架</h2>
+<p>在深入细节之前，先鸟瞰整个代码库。Tau 的代码组织得很清晰——每个文件夹都有明确的职责。</p>
+<div class="ft ai">
+<div class="ff op"><span class="fn">cli/</span><span class="fd">命令行工具（用户直接交互的入口）</span>
+<div class="fch"><div class="fif"><span class="fn">app/</span><span class="fd">主程序：start、config、build-info 等命令</span></div>
+<div class="fif"><span class="fn">node/</span><span class="fd">节点注册表：8 个核心服务的启动配置</span></div></div></div>
+<div class="ff"><span class="fn">services/</span><span class="fd">8 个核心微服务（各自独立运行）</span>
+<div class="fch"><div class="fif"><span class="fn">gateway/</span><span class="fd">网关 — HTTP 流量的入口大门</span></div>
+<div class="fif"><span class="fn">monkey/</span><span class="fd">构建管家 — 负责编译和打包代码</span></div>
+<div class="fif"><span class="fn">patrick/</span><span class="fd">部署信使 — 处理 Git push 触发的部署</span></div>
+<div class="fif"><span class="fn">substrate/</span><span class="fd">执行引擎 — 运行 WebAssembly 函数</span></div>
+<div class="fif"><span class="fn">tns/</span><span class="fd">命名服务 — 像电话簿，记录一切在哪里</span></div>
+<div class="fif"><span class="fn">auth/</span><span class="fd">身份认证 — GitHub Webhook 验证</span></div>
+<div class="fif"><span class="fn">seer/</span><span class="fd">节点发现 — 找到网络中的其他节点</span></div>
+<div class="fif"><span class="fn">hoarder/</span><span class="fd">资源管理 — 分配计算和存储资源</span></div></div></div>
+<div class="ff"><span class="fn">core/</span><span class="fd">共享接口和抽象层</span>
+<div class="fch"><div class="fif"><span class="fn">vm/</span><span class="fd">虚拟机接口 — 定义 WebAssembly 运行规范</span></div>
+<div class="fif"><span class="fn">p2p/</span><span class="fd">P2P 通信基础 — 密钥对、节点连接</span></div>
+<div class="fif"><span class="fn">kvdb/</span><span class="fd">键值数据库接口</span></div></div></div>
+<div class="ff"><span class="fn">pkg/</span><span class="fd">可复用工具包</span>
+<div class="fch"><div class="fif"><span class="fn">vm/</span><span class="fd">WebAssembly 虚拟机的具体实现</span></div>
+<div class="fif"><span class="fn">http-auto/</span><span class="fd">自动 HTTPS 证书管理</span></div>
+<div class="fif"><span class="fn">containers/</span><span class="fd">Docker 容器管理和垃圾回收</span></div></div></div>
+<div class="ff"><span class="fn">dream/</span><span class="fd">本地开发环境 — 一键启动本地云</span></div>
+</div>
+</div>
+
+<div class="sc ai">
+<h2 class="sh">命令行启动流程</h2>
+<p>当你运行 <code>tau start --shape node</code> 时，发生了什么？</p>
+<div class="scs ai">
+<div class="sca"><div class="scn">1</div><div class="scb2"><strong>urfave/cli 解析命令</strong><p>这个第三方库读取你的命令行参数，匹配到 start 子命令</p></div></div>
+<div class="sca"><div class="scn">2</div><div class="scb2"><strong>读取 shape 配置</strong><p>shape 定义了要启动哪些服务（node、gateway、all 等），类似配置文件</p></div></div>
+<div class="sca"><div class="scn">3</div><div class="scb2"><strong>查找服务注册表</strong><p>在 node/node.go 中查找对应的服务启动函数，共 8 个服务可选</p></div></div>
+<div class="sca"><div class="scn">4</div><div class="scb2"><strong>并行启动所有服务</strong><p>每个服务独立初始化，建立 P2P 连接、启动 HTTP 监听、注册信标</p></div></div>
+</div>
+<div class="tb ai">
+<div class="tc"><span class="tl">CODE</span><pre><code><span class="ck">var</span> available = <span class="ck">map</span>[<span class="ct2">string</span>]<span class="ct2">config</span>.<span class="ct2">ProtoCommandIface</span>{
+    <span class="cs">"auth"</span>:      authService.<span class="cf">Package</span>(),
+    <span class="cs">"hoarder"</span>:   hoarderService.<span class="cf">Package</span>(),
+    <span class="cs">"monkey"</span>:    monkeyService.<span class="cf">Package</span>(),
+    <span class="cs">"substrate"</span>: nodeService.<span class="cf">Package</span>(),
+    <span class="cs">"patrick"</span>:   patrickService.<span class="cf">Package</span>(),
+    <span class="cs">"seer"</span>:      seerService.<span class="cf">Package</span>(),
+    <span class="cs">"tns"</span>:       tnsService.<span class="cf">Package</span>(),
+    <span class="cs">"gateway"</span>:   gateway.<span class="cf">Package</span>(),
+}</code></pre></div>
+<div class="te"><span class="tl">PLAIN ENGLISH</span><div class="eli"><p>创建一个「服务注册表」——把服务名字映射到它们的启动代码</p></div><div class="eli"><p>auth 服务负责身份验证</p></div><div class="eli"><p>hoarder 负责资源管理</p></div><div class="eli"><p>monkey 负责构建（编译代码）</p></div><div class="eli"><p>substrate 是代码执行引擎</p></div><div class="eli"><p>patrick 处理部署请求</p></div><div class="eli"><p>seer 做节点发现</p></div><div class="eli"><p>tns 是命名服务（电话簿）</p></div><div class="eli"><p>gateway 是 HTTP 流量的入口</p></div></div>
+</div>
+</div>
+
+<!-- Quiz M1 -->
+<div class="sc ai">
+<h2 class="sh">检验一下理解</h2>
+<div class="qc" id="quiz-m1">
+<div class="qb" data-correct="b">
+<div class="scb"><span class="scl">场景</span><p>你用 AI 工具生成了一个网站项目，想部署到 Tau 上。AI 问你「应该修改哪个服务的代码来支持新的部署方式？」——你怎么回答？</p></div>
+<div class="qo">
+<button class="qob" data-value="a" onclick="selOpt(this)"><div class="qrd"></div><span>修改 gateway，因为它处理所有 HTTP 流量</span></button>
+<button class="qob" data-value="b" onclick="selOpt(this)"><div class="qrd"></div><span>修改 patrick，因为它负责处理 Git push 触发的部署</span></button>
+<button class="qob" data-value="c" onclick="selOpt(this)"><div class="qrd"></div><span>修改 monkey，因为它负责构建代码</span></button>
+</div>
+<div class="qf" id="quiz-m1-0-fb"></div>
+</div>
+<button class="qcb" onclick="checkQuiz('quiz-m1')">检查答案</button>
+<button class="qrb" onclick="resetQuiz('quiz-m1')">重试</button>
+</div>
+</div>
+</div></section>
+
+<!-- MODULE 2: Service Team -->
+<section class="mod" id="module-2" style="background:var(--cw)">
+<div class="mc">
+<header class="mh ai"><span class="mn">02</span><h1 class="mt">认识服务团队 — 8 个角色各司其职</h1><p class="ms">Tau 不是一个程序——它是一支由 8 个微服务组成的团队。理解每个角色的职责，是你驾驭这个平台的第一步。</p></header>
+
+<div class="sc ai">
+<h2 class="sh">像一个建筑工地</h2>
+<p>想象一个大型建筑工地。有人负责看大门（Gateway），有人负责调度材料（Hoarder），有人负责砌砖（Substrate），有人负责画图纸（Monkey）……每个人只做一件事，但必须紧密配合。</p>
+<div class="ir stg">
+<div class="iro ai"><div class="ic" style="background:var(--a1)">🚪</div><div><strong>Gateway — 看大门的</strong><p>所有外部 HTTP 请求的第一站。它判断请求该交给谁处理，然后转发。像大楼的前台。</p></div></div>
+<div class="iro ai"><div class="ic" style="background:var(--a2)">🔨</div><div><strong>Monkey — 施工队长</strong><p>收到构建任务后，它启动 Docker 容器编译你的代码，打包成 WebAssembly 模块。</p></div></div>
+<div class="iro ai"><div class="ic" style="background:var(--a3)">📋</div><div><strong>TNS — 总机接线员</strong><p>「Token Name Service」—— 知道哪个函数部署在哪里、哪个域名对应哪个项目。</p></div></div>
+<div class="iro ai"><div class="ic" style="background:var(--a4)">⚙️</div><div><strong>Substrate — 操作工</strong><p>真正的代码执行引擎。收到请求后，加载 WebAssembly 模块并运行你的函数代码。</p></div></div>
+<div class="iro ai"><div class="ic" style="background:var(--a5)">📦</div><div><strong>Patrick — 快递员</strong><p>监听 Git push 事件，把代码「快递」到正确的构建流水线。</p></div></div>
+<div class="iro ai"><div class="ic" style="background:var(--a6)">🎫</div><div><strong>Auth — 安检员</strong><p>验证 GitHub Webhook 的签名，确保只有授权的代码推送能触发部署。</p></div></div>
+<div class="iro ai"><div class="ic" style="background:var(--a7)">📡</div><div><strong>Seer — 雷达站</strong><p>节点发现服务。它告诉每个节点「这个网络里还有谁」，像对讲机的频道列表。</p></div></div>
+<div class="iro ai"><div class="ic" style="background:#8B6DAA">🏗️</div><div><strong>Hoarder — 仓库管理员</strong><p>管理和分配计算资源（CPU、内存），决定哪个任务在哪台机器上运行。</p></div></div>
+</div>
+</div>
+
+<div class="sc ai">
+<h2 class="sh">服务之间怎么对话？</h2>
+<p>当用户访问 <span class="tm" data-def="HTTP 是互联网传输数据的基础协议——就像邮局的信件格式，规定了信封怎么写、地址怎么填。">HTTP</span> 请求到达时，8 个服务会展开一场精彩的接力赛。点击下方按钮，观看这场对话。</p>
+<div class="cw ai" id="chat-m2">
+<div class="cms" id="chat-m2-msgs">
+<div class="cmsg" data-sender="gw"><div class="cav" style="background:var(--a1)">GW</div><div class="cbb"><span class="csn" style="color:var(--a1)">Gateway</span><p>收到用户的 HTTP 请求！URL 是 api.example.com/hello。我需要查一下这个域名对应哪个项目。</p></div></div>
+<div class="cmsg" data-sender="tns"><div class="cav" style="background:var(--a3)">TNS</div><div class="cbb"><span class="csn" style="color:var(--a3)">TNS</span><p>查到了！这个域名属于项目「my-app」，/hello 路径映射到一个叫 greet 的函数。</p></div></div>
+<div class="cmsg" data-sender="gw"><div class="cav" style="background:var(--a1)">GW</div><div class="cbb"><span class="csn" style="color:var(--a1)">Gateway</span><p>好的，我现在把这个请求转发给运行 greet 函数的 Substrate 节点。</p></div></div>
+<div class="cmsg" data-sender="sub"><div class="cav" style="background:var(--a4)">SUB</div><div class="cbb"><span class="csn" style="color:var(--a4)">Substrate</span><p>收到！我先从 TNS 获取函数的 WebAssembly 代码，然后启动虚拟机执行。</p></div></div>
+<div class="cmsg" data-sender="sub"><div class="cav" style="background:var(--a4)">SUB</div><div class="cbb"><span class="csn" style="color:var(--a4)">Substrate</span><p>函数执行完毕，返回了 {"message": "Hello World"}。我把结果发回给 Gateway。</p></div></div>
+<div class="cmsg" data-sender="gw"><div class="cav" style="background:var(--a1)">GW</div><div class="cbb"><span class="csn" style="color:var(--a1)">Gateway</span><p>收到 Substrate 的响应，我把 JSON 返回给用户。整个请求处理完毕！</p></div></div>
+</div>
+<div class="cty" id="chat-m2-typing"><div class="cav" id="chat-m2-avatar">?</div><div class="ctd"><span class="td"></span><span class="td"></span><span class="td"></span></div></div>
+<div class="cct">
+<button onclick="chatNext('chat-m2')">下一条</button>
+<button onclick="chatAll('chat-m2')">全部播放</button>
+<button onclick="chatReset('chat-m2')">重播</button>
+<span class="ccp" id="chat-m2-prog">0 / 6 条消息</span>
+</div></div>
+</div>
+
+<div class="sc ai">
+<h2 class="sh">每个服务如何启动？</h2>
+<p>虽然 8 个服务各不相同，但它们的启动模式惊人地一致。这就是好的架构设计的力量——<span class="tm" data-def="设计模式是软件工程中反复出现的解决方案模板——就像建筑图纸中常见的结构，不是照抄，而是参考前人的经验。">设计模式</span>让复杂系统变得可预测。</p>
+<div class="tb ai">
+<div class="tc"><span class="tl">CODE</span><pre><code><span class="ck">func</span> <span class="cf">New</span>(ctx <span class="ct2">context</span>.<span class="ct2">Context</span>, config *<span class="ct2">tauConfig</span>.<span class="ct2">Node</span>) (*<span class="ct2">Service</span>, <span class="ct2">error</span>) {
+    <span class="cc">// 1. 验证配置</span>
+    <span class="ck">if</span> err := config.<span class="cf">Validate</span>(); err != <span class="ck">nil</span> {
+        <span class="ck">return</span> <span class="ck">nil</span>, err
+    }
+
+    <span class="cc">// 2. 创建 P2P 节点</span>
+    srv.node, err = <span class="ct2">tauConfig</span>.<span class="cf">NewNode</span>(ctx, config, path)
+
+    <span class="cc">// 3. 建立数据库连接</span>
+    srv.db, err = srv.dbFactory.<span class="cf">New</span>(logger, name, shards)
+
+    <span class="cc">// 4. 启动 P2P 流</span>
+    srv.stream, err = streams.<span class="cf">New</span>(srv.node, name, protocol)
+    srv.stream.<span class="cf">Start</span>()
+
+    <span class="cc">// 5. 启动 Seer 信标</span>
+    err = <span class="cf">StartSeerBeacon</span>(config, sc, serviceType)
+}</code></pre></div>
+<div class="te"><span class="tl">PLAIN ENGLISH</span><div class="eli"><p>创建服务的主函数，接收上下文和配置作为参数</p></div><div class="eli"><p>第一步：检查配置是否合法（就像检查护照是否有效）</p></div><div class="eli"><p>第二步：创建一个 P2P 节点——这就是这个服务在网络中的「身份」</p></div><div class="eli"><p>第三步：连接本地数据库——服务需要存储和读取数据</p></div><div class="eli"><p>第四步：建立 P2P 通信通道——让其他服务能找到并和它对话</p></div><div class="eli"><p>第五步：向 Seer 注册——告诉网络「我在这里，我能做什么」</p></div></div>
+</div>
+<div class="co coi ai"><div class="coi2">🔑</div><div class="coc"><strong class="cot">通用模式的价值</strong><p>当每个服务都遵循相同的启动模式时，新增一个服务就变得非常简单——只要实现这 5 步，它就能融入整个系统。这叫「约定优于配置」——大家约定好怎么做，就不用每次重新发明轮子。</p></div></div>
+</div>
+
+<!-- Quiz M2 -->
+<div class="sc ai">
+<h2 class="sh">检验一下理解</h2>
+<div class="qc" id="quiz-m2">
+<div class="qb" data-correct="c">
+<div class="scb"><span class="scl">场景</span><p>你的函数部署后能编译，但用户访问时返回 502。根据你学到的架构，问题最可能出在哪里？</p></div>
+<div class="qo">
+<button class="qob" data-value="a" onclick="selOpt(this)"><div class="qrd"></div><span>Patrick — 部署出了问题</span></button>
+<button class="qob" data-value="b" onclick="selOpt(this)"><div class="qrd"></div><span>TNS — 域名解析失败</span></button>
+<button class="qob" data-value="c" onclick="selOpt(this)"><div class="qrd"></div><span>Substrate — WebAssembly 执行失败</span></button>
+</div>
+<div class="qf" id="quiz-m2-0-fb"></div>
+</div>
+<button class="qcb" onclick="checkQuiz('quiz-m2')">检查答案</button>
+<button class="qrb" onclick="resetQuiz('quiz-m2')">重试</button>
+</div>
+</div>
+</div></section>
+
+<!-- MODULE 3: Build Pipeline -->
+<section class="mod" id="module-3" style="background:var(--cb)">
+<div class="mc">
+<header class="mh ai"><span class="mn">03</span><h1 class="mt">构建流水线 — 从代码 Push 到函数就绪</h1><p class="ms">理解代码是怎么从你的电脑变成一个在服务器上运行的函数的。这是一条精密的流水线。</p></header>
+
+<div class="sc ai">
+<h2 class="sh">数据流：一次部署的完整旅程</h2>
+<p>当你执行 <code>git push</code> 时，一场精心编排的多步接力赛就开始了。点击「下一步」，追踪数据在这条流水线上的完整旅程。</p>
+<div class="fa ai" id="flow-m3">
+<div class="fas">
+<div class="far" id="f-m3-1"><div class="fai" style="background:var(--a6)">🎫</div><span>Auth</span></div>
+<div class="far" id="f-m3-2"><div class="fai" style="background:var(--a5)">📦</div><span>Patrick</span></div>
+<div class="far" id="f-m3-3"><div class="fai" style="background:var(--a3)">📋</div><span>TNS</span></div>
+<div class="far" id="f-m3-4"><div class="fai" style="background:var(--a2)">🔨</div><span>Monkey</span></div>
+<div class="far" id="f-m3-5"><div class="fai" style="background:var(--a4)">⚙️</div><span>Substrate</span></div>
+</div>
+<div class="fsl" id="flow-m3-label">点击「下一步」开始追踪</div>
+<div class="fc">
+<button onclick="flowNext('flow-m3')">下一步</button>
+<button onclick="flowReset('flow-m3')">重置</button>
+<span class="fp" id="flow-m3-prog">0 / 6</span>
+</div></div>
+</div>
+
+<div class="sc ai">
+<h2 class="sh">Patrick：部署信使</h2>
+<p>Patrick 是整条流水线的总调度。它监听 <span class="tm" data-def="Webhook 是一种自动化通知机制——你告诉 GitHub「每次有人 push 代码，就往这个 URL 发一条消息」。像订了报纸的送报服务。">GitHub Webhook</span>，收到推送后提取代码变更信息，然后分发给正确的构建服务。</p>
+<div class="tb ai">
+<div class="tc"><span class="tl">CODE</span><pre><code><span class="ck">func</span> (srv *<span class="ct2">PatrickService</span>) <span class="cf">handlePush</span>() {
+    <span class="cc">// 从 GitHub Webhook 提取仓库和分支信息</span>
+    repo := payload.<span class="cp">Repository</span>.<span class="cp">FullName</span>
+    branch := payload.<span class="cp">Ref</span>
+
+    <span class="cc">// 向 Auth 服务验证这个 push 是否合法</span>
+    valid, err := srv.authClient.<span class="cf">Validate</span>(payload)
+
+    <span class="cc">// 通过 PubSub 通知 Monkey 开始构建</span>
+    srv.node.<span class="cf">PubSubPublish</span>(
+        patrickSpecs.<span class="cp">PubSubIdent</span>,
+        buildJob,
+    )
+}</code></pre></div>
+<div class="te"><span class="tl">PLAIN ENGLISH</span><div class="eli"><p>定义处理 Git push 事件的方法</p></div><div class="eli"><p>从 Webhook 数据中提取仓库名和分支名</p></div><div class="eli"><p>先问 Auth：这个 push 是合法的吗？</p></div><div class="eli"><p>如果合法，通过 PubSub（广播系统）通知 Monkey 开始构建</p></div></div>
+</div>
+</div>
+
+<div class="sc ai">
+<h2 class="sh">Monkey：构建管家</h2>
+<p>Monkey 的名字来自「Monkey 编译器」的玩笑——但它做的是正经事。它收到构建请求后，启动一个 <span class="tm" data-def="Docker 容器是一种轻量级的虚拟化技术——把代码和它需要的所有依赖打包在一起，像集装箱一样可以随处运行。">Docker 容器</span>，在里面编译你的代码，输出 WebAssembly 模块。</p>
+<div class="co coa ai"><div class="coi2">💡</div><div class="coc"><strong class="cot">为什么用 Docker？</strong><p>你的函数可能用 Rust 写，也可能用 Go、AssemblyScript 或 TinyGo。每种语言需要不同的编译工具链。Docker 容器让每种语言都有自己独立的编译环境，互不干扰——就像厨房里每个菜系有自己独立的操作台。</p></div></div>
+<div class="tb ai">
+<div class="tc"><span class="tl">CODE</span><pre><code><span class="ck">func</span> (srv *<span class="ct2">Service</span>) <span class="cf">subscribe</span>() <span class="ct2">error</span> {
+    <span class="ck">return</span> srv.node.<span class="cf">PubSubSubscribe</span>(
+        patrickSpecs.<span class="cp">PubSubIdent</span>,
+        <span class="ck">func</span>(msg *<span class="ct2">pubsub</span>.<span class="ct2">Message</span>) {
+            <span class="ck">go</span> srv.<span class="cf">pubsubMsgHandler</span>(msg)
+        },
+    )
+}</code></pre></div>
+<div class="te"><span class="tl">PLAIN ENGLISH</span><div class="eli"><p>Monkey 订阅 Patrick 的广播频道</p></div><div class="eli"><p>使用 PubSub（发布-订阅模式）——就像订阅了一个播客</p></div><div class="eli"><p>收到消息后，用 go 关键字启动一个新的协程来处理</p></div><div class="eli"><p>go 表示「在后台处理，不要阻塞主线程」</p></div></div>
+</div>
+</div>
+
+<div class="sc ai">
+<h2 class="sh">TNS：电话簿</h2>
+<p><span class="tm" data-def="TNS（Token Name Service）是一个分布式命名系统——它记录了「哪个函数叫什么名字、代码在哪里、绑定了哪个域名」。就像手机通讯录，你查名字就能找到号码。">TNS</span> 是 Tau 的「电话簿」。当 Gateway 需要知道 <code>api.example.com/hello</code> 对应哪个函数时，它问 TNS。TNS 用 <span class="tm" data-def="CRDT（Conflict-free Replicated Data Type）是一种数据结构，允许多个节点同时修改数据而不会冲突——就像多人同时编辑一个在线文档，不会互相覆盖。">CRDT</span> 来保证数据一致性。</p>
+<div class="tb ai">
+<div class="tc"><span class="tl">CODE</span><pre><code><span class="ck">func</span> <span class="cf">New</span>(ctx <span class="ct2">context</span>.<span class="ct2">Context</span>, config *<span class="ct2">tauConfig</span>.<span class="ct2">Node</span>) (*<span class="ct2">Service</span>, <span class="ct2">error</span>) {
+    srv.engine, err = engine.<span class="cf">New</span>(srv.db, engine.<span class="cp">Prefix</span>...)
+    <span class="cc">// 引擎用前缀来组织数据：/project/...</span>
+    <span class="cc">// /domain/... /function/... /database/...</span>
+}</code></pre></div>
+<div class="te"><span class="tl">PLAIN ENGLISH</span><div class="eli"><p>创建 TNS 服务的实例</p></div><div class="eli"><p>初始化查询引擎，连接到数据库</p></div><div class="eli"><p>用前缀来组织不同类型的数据：项目、域名、函数、数据库</p></div><div class="eli"><p>就像文件柜里用不同文件夹分类一样</p></div></div>
+</div>
+</div>
+
+<!-- Quiz M3 -->
+<div class="sc ai">
+<h2 class="sh">检验一下理解</h2>
+<div class="qc" id="quiz-m3">
+<div class="qb" data-correct="a">
+<div class="scb"><span class="scl">场景</span><p>你修改了函数代码并 push，但新版本没有生效——还是旧代码在运行。根据流水线的架构，最可能的原因是什么？</p></div>
+<div class="qo">
+<button class="qob" data-value="a" onclick="selOpt(this)"><div class="qrd"></div><span>Monkey 构建失败了，Substrate 还在运行旧的 WASM 模块</span></button>
+<button class="qob" data-value="b" onclick="selOpt(this)"><div class="qrd"></div><span>TNS 缓存了旧的域名映射</span></button>
+<button class="qob" data-value="c" onclick="selOpt(this)"><div class="qrd"></div><span>Auth 拒绝了新的 Webhook</span></button>
+</div>
+<div class="qf" id="quiz-m3-0-fb"></div>
+</div>
+<button class="qcb" onclick="checkQuiz('quiz-m3')">检查答案</button>
+<button class="qrb" onclick="resetQuiz('quiz-m3')">重试</button>
+</div>
+</div>
+</div></section>
+
+<!-- MODULE 4: Execution Engine -->
+<section class="mod" id="module-4" style="background:var(--cw)">
+<div class="mc">
+<header class="mh ai"><span class="mn">04</span><h1 class="mt">代码执行引擎 — WebAssembly 的魔法</h1><p class="ms">这是 Tau 最核心的技术。你的代码最终会在 WebAssembly 虚拟机中运行——比 Docker 容器快 100 倍，比原生代码安全得多。</p></header>
+
+<div class="sc ai">
+<h2 class="sh">为什么选择 WebAssembly？</h2>
+<p><span class="tm" data-def="WebAssembly（简称 WASM）是一种低级的二进制格式，可以在浏览器和服务端运行。它就像一种「通用机器语言」——不管你用什么语言写的代码，都能编译成 WASM，然后在任何支持 WASM 的环境中运行。">WebAssembly</span> 是 Tau 的秘密武器。它让 Tau 能同时支持多种编程语言，而且启动速度极快。</p>
+<div class="pcs stg">
+<div class="pc ai" style="border-top:3px solid var(--a1)"><div class="pi" style="background:var(--a1)">⚡</div><h4 class="pt">毫秒级启动</h4><p class="pd">不像 Docker 需要几秒启动，WASM 虚拟机几乎瞬间就绪。每个请求都能快速响应。</p></div>
+<div class="pc ai" style="border-top:3px solid var(--a2)"><div class="pi" style="background:var(--a2)">🔒</div><h4 class="pt">沙箱隔离</h4><p class="pd">WASM 运行在沙箱中，函数无法访问宿主机的文件系统或网络——极其安全。</p></div>
+<div class="pc ai" style="border-top:3px solid var(--a3)"><div class="pi" style="background:var(--a3)">🌍</div><h4 class="pt">语言无关</h4><p class="pd">Rust、Go、AssemblyScript、C……任何能编译成 WASM 的语言都可以。</p></div>
+<div class="pc ai" style="border-top:3px solid var(--a4)"><div class="pi" style="background:var(--a4)">📦</div><h4 class="pt">极小体积</h4><p class="pd">编译后的 WASM 模块通常只有几十 KB，比 Docker 镜像小几千倍。</p></div>
+</div>
+</div>
+
+<div class="sc ai">
+<h2 class="sh">虚拟机的分层架构</h2>
+<p>Substrate 的 VM 不是一整块代码——它由 4 个可替换的层组成。这种设计让你可以替换任何一层而不影响其他部分。</p>
+<div class="scs ai">
+<div class="sca"><div class="scn">1</div><div class="scb2"><strong>Resolver — 代码在哪里？</strong><p>问 TNS：「这个函数的 WASM 代码存储在什么地址？」</p></div></div>
+<div class="sca"><div class="scn">2</div><div class="scb2"><strong>Backend — 从哪里下载？</strong><p>支持三种来源：IPFS 分布式存储、本地文件系统、HTTP URL。</p></div></div>
+<div class="sca"><div class="scn">3</div><div class="scb2"><strong>Loader — 怎么加载？</strong><p>把 WASM 二进制数据加载到内存中，使用 wazero 作为运行时。</p></div></div>
+<div class="sca"><div class="scn">4</div><div class="scb2"><strong>Source — 怎么执行？</strong><p>创建 WASM 实例，注入宿主函数（HTTP、数据库、KV 等），运行用户代码。</p></div></div>
+</div>
+<div class="tb ai">
+<div class="tc"><span class="tl">CODE</span><pre><code><span class="ck">func</span> (srv *<span class="ct2">Service</span>) <span class="cf">startVm</span>() <span class="ct2">error</span> {
+    resolv := resolver.<span class="cf">New</span>(srv.tns)
+    backends := []<span class="ct2">vm</span>.<span class="ct2">Backend</span>{
+        dfs.<span class="cf">New</span>(srv.node),   <span class="cc">// IPFS</span>
+        file.<span class="cf">New</span>(),          <span class="cc">// 本地文件</span>
+        httpBe.<span class="cf">New</span>(),       <span class="cc">// HTTP URL</span>
+    }
+    lder := loader.<span class="cf">New</span>(resolv, backends...)
+    src := source.<span class="cf">New</span>(lder)
+    srv.vm = vmWaz.<span class="cf">New</span>(srv.ctx, src)
+    <span class="ck">return</span> <span class="ck">nil</span>
+}</code></pre></div>
+<div class="te"><span class="tl">PLAIN ENGLISH</span><div class="eli"><p>初始化虚拟机的核心方法</p></div><div class="eli"><p>创建解析器，连接 TNS 来查找函数代码的地址</p></div><div class="eli"><p>准备三种代码来源：IPFS 分布式存储、本地文件、远程 URL</p></div><div class="eli"><p>创建加载器，把解析器和代码来源组合在一起</p></div><div class="eli"><p>创建代码源，把加载器包装成虚拟机可以直接使用的接口</p></div><div class="eli"><p>用 wazero（纯 Go 实现的 WASM 运行时）创建最终的虚拟机实例</p></div></div>
+</div>
+<div class="co coi ai"><div class="coi2">💡</div><div class="coc"><strong class="cot">分层的好处</strong><p>这种「俄罗斯套娃」式的分层设计在软件工程中非常常见。好处是：如果你想换一个 WASM 运行时（比如从 wazero 换成 wasmtime），只需要改最内层。其他代码完全不受影响。这就是「依赖反转」——不依赖具体实现，只依赖接口。</p></div></div>
+</div>
+
+<div class="sc ai">
+<h2 class="sh">宿主函数：给 WASM 装上「手和脚」</h2>
+<p>WASM 沙箱是安全的——但也是受限的。函数无法直接访问数据库或发 HTTP 请求。Tau 通过「宿主函数」解决了这个问题——就像给被困在房间里的函数递了一根电话线。</p>
+<div class="bl ai">
+<div class="bli"><code class="blc">tb_http</code><span class="bld">让函数能发送和接收 HTTP 请求</span></div>
+<div class="bli"><code class="blc">tb_kv</code><span class="bld">让函数能读写键值数据库</span></div>
+<div class="bli"><code class="blc">tb_storage</code><span class="bld">让函数能存取对象（文件、图片等）</span></div>
+<div class="bli"><code class="blc">tb_pubsub</code><span class="bld">让函数能发布和订阅消息</span></div>
+</div>
+</div>
+
+<!-- Quiz M4 -->
+<div class="sc ai">
+<h2 class="sh">检验一下理解</h2>
+<div class="qc" id="quiz-m4">
+<div class="qb" data-correct="b">
+<div class="scb"><span class="scl">场景</span><p>你想让 Tau 支持一种新的编程语言（比如 Python 编译成 WASM）。你需要修改 Substrate 的哪些层？</p></div>
+<div class="qo">
+<button class="qob" data-value="a" onclick="selOpt(this)"><div class="qrd"></div><span>修改所有 4 层——因为新语言需要完全不同的处理方式</span></button>
+<button class="qob" data-value="b" onclick="selOpt(this)"><div class="qrd"></div><span>不需要修改 Substrate——只需要在 Monkey 中添加新的编译器配置</span></button>
+<button class="qob" data-value="c" onclick="selOpt(this)"><div class="qrd"></div><span>只修改 Resolver 和 Source</span></button>
+</div>
+<div class="qf" id="quiz-m4-0-fb"></div>
+</div>
+<button class="qcb" onclick="checkQuiz('quiz-m4')">检查答案</button>
+<button class="qrb" onclick="resetQuiz('quiz-m4')">重试</button>
+</div>
+</div>
+</div></section>
+
+<!-- MODULE 5: P2P Network -->
+<section class="mod" id="module-5" style="background:var(--cb)">
+<div class="mc">
+<header class="mh ai"><span class="mn">05</span><h1 class="mt">网络通信 — P2P 网络的秘密</h1><p class="ms">Tau 不用传统的客户端-服务器架构。所有节点都是平等的——它们通过 P2P 网络直接对话。这是 Tau 最大的技术特色之一。</p></header>
+
+<div class="sc ai">
+<h2 class="sh">传统架构 vs P2P</h2>
+<p>大多数云平台用「星形拓扑」——所有请求都先到中心服务器。Tau 用「网状拓扑」——每个节点可以直接和其他任何节点对话。</p>
+<div class="pcs stg">
+<div class="pc ai" style="border-top:3px solid var(--er)"><div class="pi" style="background:var(--el)">⭐</div><h4 class="pt">传统：中心化</h4><p class="pd">所有请求必须经过中央服务器。如果服务器挂了，全站挂了。就像所有人都要通过一个门进大楼。</p></div>
+<div class="pc ai" style="border-top:3px solid var(--ok)"><div class="pi" style="background:var(--ol)">🕸️</div><h4 class="pt">Tau：P2P 网状</h4><p class="pd">节点之间可以直接对话。任何节点挂了，其他节点继续工作。就像大楼有多个入口，任何一个都能进出。</p></div>
+</div>
+</div>
+
+<div class="sc ai">
+<h2 class="sh">两种通信方式</h2>
+<p>Tau 的服务之间通过两种方式交流，各有各的用途。</p>
+<div class="ir stg">
+<div class="iro ai"><div class="ic" style="background:var(--a2)">📡</div><div><strong>P2P Streams（点对点流）</strong><p>像打电话——A 直接连到 B，进行一对一的精确通信。用于需要立即响应的操作（如 Gateway 请求 Substrate 执行函数）。</p></div></div>
+<div class="iro ai"><div class="ic" style="background:var(--a3)">📢</div><div><strong>PubSub（发布-订阅）</strong><p>像微信群——A 发一条消息，所有订阅了这个频道的人都能收到。用于广播事件（如 Patrick 通知 Monkey 有新的构建任务）。</p></div></div>
+</div>
+<div class="tb ai">
+<div class="tc"><span class="tl">CODE</span><pre><code><span class="cc">// P2P Stream — 点对点</span>
+srv.stream, err = streams.<span class="cf">New</span>(
+    srv.node, serviceName, protocol,
+)
+srv.stream.<span class="cf">Start</span>()
+
+<span class="cc">// PubSub — 广播</span>
+srv.node.<span class="cf">PubSubSubscribe</span>(
+    channelID,
+    <span class="ck">func</span>(msg *<span class="ct2">pubsub</span>.<span class="ct2">Message</span>) {
+        <span class="ck">go</span> handleMessage(msg)
+    },
+)</code></pre></div>
+<div class="te"><span class="tl">PLAIN ENGLISH</span><div class="eli"><p>创建 P2P 流——建立一个专用通信通道</p></div><div class="eli"><p>启动流，开始监听传入的消息</p></div><div class="eli"><p>订阅 PubSub 频道——像订阅微信群</p></div><div class="eli"><p>收到消息后，在后台启动一个新协程来处理</p></div></div>
+</div>
+</div>
+
+<div class="sc ai">
+<h2 class="sh">Seer：节点发现</h2>
+<p>在一个 P2P 网络中，节点怎么找到彼此？这就是 Seer 的工作。它像对讲机的频道列表——每个节点启动时向 Seer 注册，其他节点就能发现它。</p>
+<div class="co coa ai"><div class="coi2">💡</div><div class="coc"><strong class="cot">信标机制</strong><p>每个服务启动后都会定期向 Seer 发送「心跳」——「我还活着，我的地址是 X，我能提供 Y 服务」。其他节点通过查询 Seer 来找到需要的服务。这就是代码中 StartSeerBeacon 函数的作用。</p></div></div>
+</div>
+
+<!-- Quiz M5 -->
+<div class="sc ai">
+<h2 class="sh">检验一下理解</h2>
+<div class="qc" id="quiz-m5">
+<div class="qb" data-correct="c">
+<div class="scb"><span class="scl">场景</span><p>Patrick 需要通知所有 Monkey 实例有新的构建任务。它应该用哪种通信方式？</p></div>
+<div class="qo">
+<button class="qob" data-value="a" onclick="selOpt(this)"><div class="qrd"></div><span>P2P Stream — 因为需要精确投递</span></button>
+<button class="qob" data-value="b" onclick="selOpt(this)"><div class="qrd"></div><span>HTTP 请求 — 因为最简单可靠</span></button>
+<button class="qob" data-value="c" onclick="selOpt(this)"><div class="qrd"></div><span>PubSub — 因为需要广播给所有 Monkey 实例</span></button>
+</div>
+<div class="qf" id="quiz-m5-0-fb"></div>
+</div>
+<button class="qcb" onclick="checkQuiz('quiz-m5')">检查答案</button>
+<button class="qrb" onclick="resetQuiz('quiz-m5')">重试</button>
+</div>
+</div>
+</div></section>
+
+<!-- MODULE 6: Debugging -->
+<section class="mod" id="module-6" style="background:var(--cw)">
+<div class="mc">
+<header class="mh ai"><span class="mn">06</span><h1 class="mt">问题排查 — 当东西坏掉的时候</h1><p class="ms">知道架构是怎么工作的，才能知道它为什么坏。这个模块教你用架构知识来诊断问题。</p></header>
+
+<div class="sc ai">
+<h2 class="sh">症状 → 原因映射表</h2>
+<p>当你遇到问题时，不要慌。根据症状对照这个表，大多数时候都能快速定位。</p>
+<div class="pcs stg">
+<div class="pc ai" style="border-top:3px solid var(--er)"><div class="pi" style="background:var(--el)">🚫</div><h4 class="pt">502 Bad Gateway</h4><p class="pd">Gateway 收到请求但 Substrate 没响应。检查 Substrate 是否在运行，WASM 模块是否存在。</p></div>
+<div class="pc ai" style="border-top:3px solid var(--am)"><div class="pi" style="background:var(--al)">⏳</div><h4 class="pt">Push 后没有部署</h4><p class="pd">Auth 验证失败（检查 Webhook 密钥），或 Monkey 构建失败（检查构建日志）。</p></div>
+<div class="pc ai" style="border-top:3px solid var(--in)"><div class="pi" style="background:var(--il)">🔍</div><h4 class="pt">域名无法解析</h4><p class="pd">TNS 中没有正确注册域名映射。检查项目的域名配置是否正确 push。</p></div>
+<div class="pc ai" style="border-top:3px solid var(--a4)"><div class="pi" style="background:#FEF3C7">🐛</div><h4 class="pt">函数执行报错</h4><p class="pd">检查宿主函数是否正确注入。常见错误：函数试图访问未授权的资源。</p></div>
+</div>
+</div>
+
+<div class="sc ai">
+<h2 class="sh">Dream：本地调试神器</h2>
+<p>Tau 提供了一个叫 Dream 的本地开发环境。你可以在自己的电脑上启动一个完整的 Tau 云——所有 8 个服务都在本地运行，方便调试。</p>
+<div class="tb ai">
+<div class="tc"><span class="tl">CODE</span><pre><code><span class="ck">func</span> <span class="cf">New</span>(m *<span class="ct2">dream</span>.<span class="ct2">Multiverse</span>, httpService <span class="ct2">httpIface</span>.<span class="ct2">Service</span>) (*<span class="ct2">Service</span>, <span class="ct2">error</span>) {
+    httpService, err := http.<span class="cf">New</span>(
+        m.<span class="cf">Context</span>(),
+        options.<span class="cf">Listen</span>(dream.<span class="cf">DreamApiListen</span>()),
+        options.<span class="cf">AllowedOrigins</span>(<span class="ck">true</span>, []<span class="ct2">string</span>{<span class="cs">".*"</span>}),
+    )
+    srv := &<span class="ct2">Service</span>{
+        Multiverse: m,
+        server:     httpService,
+    }
+    srv.<span class="cf">setUpHttpRoutes</span>()
+    <span class="ck">return</span> srv, <span class="ck">nil</span>
+}</code></pre></div>
+<div class="te"><span class="tl">PLAIN ENGLISH</span><div class="eli"><p>创建 Dream API 服务，接收一个「多重宇宙」（本地云）实例</p></div><div class="eli"><p>启动 HTTP 服务器，监听本地端口</p></div><div class="eli"><p>允许所有来源的请求（开发模式下不需要限制）</p></div><div class="eli"><p>把 HTTP 服务器和本地云关联起来</p></div><div class="eli"><p>设置 API 路由（管理本地云的 REST API）</p></div></div>
+</div>
+</div>
+
+<div class="sc ai">
+<h2 class="sh">用架构知识指导 AI</h2>
+<p>当你理解了 Tau 的架构后，和 AI 工具沟通会变得更加精准。以下是一些实用的「AI 指令词汇」。</p>
+<div class="bl ai">
+<div class="bli"><code class="blc">"检查 Patrick 的 PubSub 发布"</code><span class="bld">比「部署不工作」精确 100 倍</span></div>
+<div class="bli"><code class="blc">"查看 Substrate 的 WASM 加载日志"</code><span class="bld">比「函数报错」能让 AI 更快定位问题</span></div>
+<div class="bli"><code class="blc">"TNS 中是否注册了该域名？"</code><span class="bld">比「域名不工作」指向了具体的服务</span></div>
+<div class="bli"><code class="blc">"Seer 信标是否正常广播？"</code><span class="bld">比「节点找不到彼此」更具体</span></div>
+</div>
+<div class="co coa ai"><div class="coi2">🎯</div><div class="coc"><strong class="cot">这就是课程的核心价值</strong><p>你现在不仅知道 Tau 有 8 个服务，还知道每个服务的名字、职责、通信方式、启动模式。当 AI 给你一个方案时，你能判断它是否合理。当你遇到问题时，你能快速定位是哪个环节出了故障。这就是技术流利的力量。</p></div></div>
+</div>
+
+<!-- Quiz M6 -->
+<div class="sc ai">
+<h2 class="sh">最终检验</h2>
+<div class="qc" id="quiz-m6">
+<div class="qb" data-correct="b">
+<div class="scb"><span class="scl">场景</span><p>你用 AI 工具在 Tau 上部署了一个项目。部署成功了，但访问函数时一直超时。AI 建议你「重启所有服务」。根据你学到的架构知识，你会怎么做？</p></div>
+<div class="qo">
+<button class="qob" data-value="a" onclick="selOpt(this)"><div class="qrd"></div><span>按 AI 说的重启所有服务</span></button>
+<button class="qob" data-value="b" onclick="selOpt(this)"><div class="qrd"></div><span>先检查 Substrate 日志看 WASM 是否加载成功，再检查 Seer 是否发现了 Substrate 节点</span></button>
+<button class="qob" data-value="c" onclick="selOpt(this)"><div class="qrd"></div><span>检查 Auth 的 Webhook 配置</span></button>
+</div>
+<div class="qf" id="quiz-m6-0-fb"></div>
+</div>
+<button class="qcb" onclick="checkQuiz('quiz-m6')">检查答案</button>
+<button class="qrb" onclick="resetQuiz('quiz-m6')">重试</button>
+</div>
+</div>
+</div></section>
+
+<script>
+// Tau Course JavaScript — all interactivity
+(function(){
+'use strict';
+
+// === SCROLL REVEAL ===
+var observer = new IntersectionObserver(function(entries){
+  entries.forEach(function(e){
+    if(e.isIntersecting){ e.target.classList.add('v'); observer.unobserve(e.target); }
+  });
+},{rootMargin:'0px 0px -10% 0px',threshold:0.1});
+
+document.querySelectorAll('.ai').forEach(function(el){ observer.observe(el); });
+
+// Stagger children
+document.querySelectorAll('.stg').forEach(function(p){
+  Array.from(p.children).forEach(function(c,i){ c.style.setProperty('--i',i); });
+});
+
+// === PROGRESS BAR ===
+var pbar = document.querySelector('.pb');
+function updateProgress(){
+  var st = window.scrollY;
+  var sh = document.documentElement.scrollHeight - window.innerHeight;
+  if(sh>0) pbar.style.width = (st/sh*100)+'%';
+}
+window.addEventListener('scroll',function(){ requestAnimationFrame(updateProgress); },{passive:true});
+
+// === NAV DOTS ===
+var modules = ['module-hero','module-1','module-2','module-3','module-4','module-5','module-6'];
+var dots = document.querySelectorAll('.dot');
+
+function updateDots(){
+  var scrollPos = window.scrollY + window.innerHeight/3;
+  var currentIdx = 0;
+  modules.forEach(function(id,i){
+    var el = document.getElementById(id);
+    if(el && el.offsetTop <= scrollPos) currentIdx = i;
+  });
+  dots.forEach(function(d,i){
+    d.classList.remove('on','vis');
+    if(i === currentIdx) d.classList.add('on');
+    else if(i < currentIdx) d.classList.add('vis');
+  });
+}
+window.addEventListener('scroll',function(){ requestAnimationFrame(updateDots); },{passive:true});
+
+dots.forEach(function(d){
+  d.addEventListener('click',function(){
+    var t = document.getElementById(d.dataset.target);
+    if(t) t.scrollIntoView({behavior:'smooth'});
+  });
+});
+
+// === KEYBOARD NAV ===
+document.addEventListener('keydown',function(e){
+  if(['INPUT','TEXTAREA'].includes(e.target.tagName)) return;
+  var scrollPos = window.scrollY + window.innerHeight/3;
+  var currentIdx = 0;
+  modules.forEach(function(id,i){
+    var el = document.getElementById(id);
+    if(el && el.offsetTop <= scrollPos) currentIdx = i;
+  });
+  if(e.key==='ArrowDown'||e.key==='ArrowRight'){
+    e.preventDefault();
+    var next = Math.min(currentIdx+1, modules.length-1);
+    document.getElementById(modules[next]).scrollIntoView({behavior:'smooth'});
+  }
+  if(e.key==='ArrowUp'||e.key==='ArrowLeft'){
+    e.preventDefault();
+    var prev = Math.max(currentIdx-1, 0);
+    document.getElementById(modules[prev]).scrollIntoView({behavior:'smooth'});
+  }
+});
+
+// === QUIZ ===
+var quizExplanations = {
+  'quiz-m1': ['Not quite — Gateway 只负责转发流量，不负责部署逻辑。', 'Exactly! Patrick 专门处理 Git push 触发的部署。它监听 Webhook，提取变更信息，分发给构建服务。', 'Monkey 负责构建（编译代码），但它不决定什么时候构建——那是 Patrick 的职责。'],
+  'quiz-m2': ['Patrick 处理部署，如果部署失败函数根本不会存在。502 说明函数存在但执行有问题。', 'TNS 解析失败通常返回 404 而非 502。', 'Exactly! 502 Bad Gateway 意味着 Gateway 能转发请求，但 Substrate 没有成功执行函数。最可能的原因是 WASM 执行出错。'],
+  'quiz-m3': ['Exactly! 如果 Monkey 构建失败，新的 WASM 模块不会被创建，Substrate 只能继续运行旧的版本。', 'TNS 缓存问题通常会导致 404，而不是旧版本继续运行。', 'Auth 拒绝 Webhook 意味着 push 根本不会被处理，不会出现「旧版本还在运行」的情况。'],
+  'quiz-m4': ['不需要！Substrate 的分层设计是为了解耦。新语言只需要能编译成 WASM，Substrate 不关心源语言是什么。', 'Exactly! Substrate 只关心 WASM 字节码，不关心源语言。你只需要在 Monkey 中添加一个新的编译器配置，让它知道怎么把新语言编译成 WASM。', 'Resolver 和 Source 不关心源语言——它们只处理 WASM 字节码。'],
+  'quiz-m5': ['Stream 是一对一的——如果 Patrick 只 Stream 给一个 Monkey，其他 Monkey 就收不到通知。', 'HTTP 不是服务间通信的标准方式——服务之间用 P2P Stream 或 PubSub。', 'Exactly! PubSub 是一对多的广播模式——Patrick 发一条消息，所有订阅了构建频道的 Monkey 都能收到。'],
+  'quiz-m6': ['重启所有服务是「关机再开机」式的思维——你应该用架构知识精准定位问题。', 'Exactly! 超时意味着请求发出去了但没收到响应。应该检查：1) Substrate 是否成功加载了 WASM 模块 2) Seer 是否正确发现了 Substrate 节点，让 Gateway 能找到它。', 'Auth 和 Webhook 与函数执行超时无关——部署已经成功了。']
+};
+
+window.selOpt = function(btn){
+  var block = btn.closest('.qb');
+  block.querySelectorAll('.qob').forEach(function(o){ o.classList.remove('sel'); });
+  btn.classList.add('sel');
+};
+
+window.checkQuiz = function(id){
+  var container = document.getElementById(id);
+  if(!container) return;
+  var questions = container.querySelectorAll('.qb');
+  var exps = quizExplanations[id] || [];
+  questions.forEach(function(q,idx){
+    var sel = q.querySelector('.qob.sel');
+    var fb = q.querySelector('.qf');
+    var correct = q.dataset.correct;
+    if(!sel){ fb.innerHTML='请先选一个答案！'; fb.className='qf sh wn'; return; }
+    q.querySelectorAll('.qob').forEach(function(o){ o.disabled=true; });
+    if(sel.dataset.value === correct){
+      sel.classList.add('ok');
+      fb.innerHTML = '<strong>正确！</strong> ' + (exps[idx+1]||'');
+      fb.className = 'qf sh ok2';
+    } else {
+      sel.classList.add('no');
+      q.querySelector('[data-value="'+correct+'"]').classList.add('ok');
+      fb.innerHTML = '<strong>不太对。</strong> ' + (exps[0]||'');
+      fb.className = 'qf sh no2';
+    }
+  });
+};
+
+window.resetQuiz = function(id){
+  var container = document.getElementById(id);
+  if(!container) return;
+  container.querySelectorAll('.qb').forEach(function(q){
+    q.querySelectorAll('.qob').forEach(function(o){ o.classList.remove('sel','ok','no'); o.disabled=false; });
+    var fb = q.querySelector('.qf');
+    fb.innerHTML=''; fb.className='qf';
+  });
+};
+
+// === GROUP CHAT ===
+var chatStates = {};
+
+function initChat(chatId){
+  if(chatStates[chatId]) return;
+  var msgs = document.querySelectorAll('#'+chatId+'-msgs .cmsg');
+  chatStates[chatId] = {index:0, total:msgs.length, msgs:msgs};
+  var actors = {gw:{i:'GW',c:'var(--a1)'},tns:{i:'TNS',c:'var(--a3)'},sub:{i:'SUB',c:'var(--a4)'},pat:{i:'PAT',c:'var(--a5)'},auth:{i:'ATH',c:'var(--a6)'},mon:{i:'MON',c:'var(--a2)'},hoo:{i:'HOO',c:'var(--a7)'}};
+  chatStates[chatId].actors = actors;
+}
+
+window.chatNext = function(chatId){
+  initChat(chatId);
+  var s = chatStates[chatId];
+  if(s.index >= s.total) return;
+  var msg = s.msgs[s.index];
+  var sender = msg.dataset.sender;
+  var actor = s.actors[sender] || {i:'?',c:'var(--cm)'};
+  var typing = document.getElementById(chatId+'-typing');
+  var avatar = document.getElementById(chatId+'-avatar');
+  avatar.textContent = actor.i;
+  avatar.style.background = actor.c;
+  typing.style.display = 'flex';
+  setTimeout(function(){
+    typing.style.display = 'none';
+    msg.style.display = 'flex';
+    s.index++;
+    document.getElementById(chatId+'-prog').textContent = s.index + ' / ' + s.total + ' 条消息';
+  }, 800);
+};
+
+window.chatAll = function(chatId){
+  initChat(chatId);
+  var iv = setInterval(function(){
+    var s = chatStates[chatId];
+    if(s.index >= s.total){ clearInterval(iv); return; }
+    window.chatNext(chatId);
+  }, 1200);
+};
+
+window.chatReset = function(chatId){
+  initChat(chatId);
+  var s = chatStates[chatId];
+  s.index = 0;
+  s.msgs.forEach(function(m){ m.style.display='none'; });
+  document.getElementById(chatId+'-typing').style.display='none';
+  document.getElementById(chatId+'-prog').textContent = '0 / ' + s.total + ' 条消息';
+};
+
+// === DATA FLOW ===
+var flowStates = {};
+
+var flowData = {
+  'flow-m3': [
+    {highlight:'f-m3-1', label:'① GitHub 发送 Webhook → Auth 验证签名是否合法'},
+    {highlight:'f-m3-2', label:'② Auth 验证通过 → Patrick 收到 push 事件，提取变更信息'},
+    {highlight:'f-m3-3', label:'③ Patrick 查询 TNS → 获取项目的构建配置（语言、分支等）'},
+    {highlight:'f-m3-4', label:'④ Patrick 通过 PubSub 通知 Monkey → 开始构建'},
+    {highlight:'f-m3-4', label:'⑤ Monkey 启动 Docker 容器编译代码 → 输出 WASM 模块'},
+    {highlight:'f-m3-5', label:'⑥ WASM 模块部署完成 → Substrate 可以加载并执行新函数'}
+  ]
+};
+
+window.flowNext = function(flowId){
+  if(!flowStates[flowId]) flowStates[flowId] = {step:0};
+  var s = flowStates[flowId];
+  var data = flowData[flowId];
+  if(!data || s.step >= data.length) return;
+  var step = data[s.step];
+  document.querySelectorAll('#'+flowId+' .far').forEach(function(a){ a.classList.remove('on'); });
+  var el = document.getElementById(step.highlight);
+  if(el) el.classList.add('on');
+  document.getElementById(flowId+'-label').textContent = step.label;
+  s.step++;
+  document.getElementById(flowId+'-prog').textContent = s.step + ' / ' + data.length;
+  if(s.step >= data.length){
+    var btn = document.querySelector('#'+flowId+' .fc button');
+    if(btn) btn.disabled = true;
+  }
+};
+
+window.flowReset = function(flowId){
+  flowStates[flowId] = {step:0};
+  document.querySelectorAll('#'+flowId+' .far').forEach(function(a){ a.classList.remove('on'); });
+  document.getElementById(flowId+'-label').textContent = '点击「下一步」开始追踪';
+  document.getElementById(flowId+'-prog').textContent = '0 / ' + (flowData[flowId]?flowData[flowId].length:0);
+  var btn = document.querySelector('#'+flowId+' .fc button');
+  if(btn) btn.disabled = false;
+};
+
+// === GLOSSARY TOOLTIPS ===
+var activeTip = null;
+
+function positionTip(term, tip){
+  var rect = term.getBoundingClientRect();
+  var tipW = 300;
+  var left = Math.max(8, Math.min(rect.left + rect.width/2 - tipW/2, window.innerWidth - tipW - 8));
+  document.body.appendChild(tip);
+  var tipH = tip.offsetHeight;
+  tip.style.left = left + 'px';
+  if(rect.top - tipH - 8 < 0){
+    tip.style.top = (rect.bottom + 8) + 'px';
+    tip.classList.add('flip');
+  } else {
+    tip.style.top = (rect.top - tipH - 8) + 'px';
+    tip.classList.remove('flip');
+  }
+}
+
+document.querySelectorAll('.tm').forEach(function(term){
+  var tip = document.createElement('span');
+  tip.className = 'ttp';
+  tip.textContent = term.dataset.def;
+  term.addEventListener('mouseenter',function(){
+    if(activeTip && activeTip !== tip){ activeTip.classList.remove('vis'); setTimeout(function(){ if(!activeTip||!activeTip.classList.contains('vis')) try{activeTip.remove();}catch(e){} activeTip=null; },150); }
+    positionTip(term, tip);
+    requestAnimationFrame(function(){ tip.classList.add('vis'); });
+    activeTip = tip;
+  });
+  term.addEventListener('mouseleave',function(){
+    tip.classList.remove('vis');
+    setTimeout(function(){ if(!tip.classList.contains('vis')){ try{tip.remove();}catch(e){} } activeTip=null; },150);
+  });
+  term.addEventListener('click',function(e){
+    e.stopPropagation();
+    if(activeTip && activeTip !== tip){ activeTip.classList.remove('vis'); try{activeTip.remove();}catch(e){} }
+    if(tip.classList.contains('vis')){ tip.classList.remove('vis'); try{tip.remove();}catch(e){} activeTip=null; }
+    else{ positionTip(term,tip); requestAnimationFrame(function(){ tip.classList.add('vis'); }); activeTip=tip; }
+  });
+});
+document.addEventListener('click',function(){
+  if(activeTip){ activeTip.classList.remove('vis'); try{activeTip.remove();}catch(e){} activeTip=null; }
+});
+
+})();
+</script>
+</body>
+</html>
